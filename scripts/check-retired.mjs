@@ -7,7 +7,9 @@
 //
 // Markdown files (`.md`, `.mdx`) have their code removed before the scan: a field or model name
 // in code is a fact about the API, while prose and frontmatter still fail on a retired term
-// (lead ruling, docs revamp S6). Other files are scanned as is.
+// (lead ruling, docs revamp S6). Other files are scanned as is. URL paths are blanked for every
+// file, markdown or not, because a path is machine data (the old-URL redirect map, Task S2),
+// not copy.
 //
 // Run: node scripts/check-retired.mjs src
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -24,14 +26,18 @@ export const RETIRED_TERMS = [
   "fleets of small",
 ];
 
-// One unit of text (a file's content): the retired terms it holds, one line per hit.
+// One unit of text (a file's content): the retired terms it holds, one line per hit. A URL path
+// (a run that starts with a slash) is blanked in place before the scan, so hit line numbers
+// still hold, since the term it may carry is the vocabulary the path redirects away from, not
+// copy.
 export function checkText(text) {
   const low = text.toLowerCase();
+  const scan = low.replace(/\/[\w./-]+/g, (m) => " ".repeat(m.length));
   const out = [];
   for (const term of RETIRED_TERMS) {
     let from = 0;
-    while (from <= low.length) {
-      const at = low.indexOf(term, from);
+    while (from <= scan.length) {
+      const at = scan.indexOf(term, from);
       if (at === -1) break;
       const lineNo = text.slice(0, at).split("\n").length;
       const line = text.split("\n")[lineNo - 1].trim().slice(0, 100);

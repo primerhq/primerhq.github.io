@@ -94,6 +94,24 @@ test("a missing canonical fails", () => {
   assert.match(checkPage({ path: p.path, html: p.html.replace(/<link rel="canonical"[^>]*>/, "") })
     .join("\n"), /canonical/);
 });
+test("a static-build redirect page passes the content rules", () => {
+  // Astro's redirectTemplate output (Task S2), transient by construction (robots noindex), so
+  // only the canonical rule holds.
+  const html =
+    `<!doctype html><title>Redirecting to: /docs/guides/channels/</title>` +
+    `<meta http-equiv="refresh" content="0;url=/docs/guides/channels/">` +
+    `<meta name="robots" content="noindex">` +
+    `<link rel="canonical" href="${SITE}/docs/guides/channels/">` +
+    `<body><a href="/docs/guides/channels/">Redirecting</a></body>`;
+  assert.deepEqual(checkPage({ path: "/docs/channels/channels/", html }), []);
+});
+test("a redirect page without an absolute canonical fails", () => {
+  const html =
+    `<title>Redirecting to: /docs/</title>` +
+    `<meta http-equiv="refresh" content="0;url=/docs/">` +
+    `<link rel="canonical" href="/docs/">`;
+  assert.match(checkPage({ path: "/docs/old/", html }).join("\n"), /canonical/);
+});
 test("a missing og:image or twitter:card fails", () => {
   const p = page({});
   const stripped = p.html.replace(/<meta property="og:image"[^>]*>/, "").replace(/<meta name="twitter:card"[^>]*>/, "");

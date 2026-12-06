@@ -8,7 +8,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "node --test \"scripts/test/**/*.test.mjs\" && node scripts/check-retired.mjs src && node scripts/check-built.mjs dist"
+    "check": "node --test \"scripts/test/**/*.test.mjs\" && node scripts/check-retired.mjs src && node scripts/check-built.mjs dist && node scripts/check-redirects.mjs scripts/old-urls.txt dist"
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.2",
