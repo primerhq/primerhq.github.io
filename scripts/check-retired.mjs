@@ -5,6 +5,10 @@
 // case-insensitive substrings: the copy is controlled, and a miss on a casing variant is worse
 // than a false positive a human resolves in one read.
 //
+// Markdown files (`.md`, `.mdx`) have their code removed before the scan: a field or model name
+// in code is a fact about the API, while prose and frontmatter still fail on a retired term
+// (lead ruling, docs revamp S6). Other files are scanned as is.
+//
 // Run: node scripts/check-retired.mjs src
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -38,6 +42,17 @@ export function checkText(text) {
   return out;
 }
 
+// Code identifiers are facts about the API (a field or model name in code),
+// so a markdown file's code is not copy: fenced code blocks and code spans
+// are removed before the retired-term scan. Prose and frontmatter are still
+// checked (a term in a frontmatter title still fails).
+export function stripCode(markdown) {
+  let out = markdown.replace(/```[\s\S]*?```/g, "");
+  out = out.replace(/``[^`\n]*``/g, "");
+  out = out.replace(/`[^`\n]*`/g, "");
+  return out;
+}
+
 function walk(dir, out = []) {
   for (const entry of readdirSync(dir).sort()) {
     const full = join(dir, entry);
@@ -59,7 +74,10 @@ function main() {
     const raw = readFileSync(file);
     if (raw.includes(0)) continue; // binary (a font, an image): not copy
     files += 1;
-    for (const line of checkText(raw.toString("utf8"))) {
+    const name = relative(root, file);
+    const text = raw.toString("utf8");
+    const markdown = name.endsWith(".md") || name.endsWith(".mdx");
+    for (const line of checkText(markdown ? stripCode(text) : text)) {
       problems.push(`${relative(process.cwd(), file)}: ${line}`);
     }
   }
