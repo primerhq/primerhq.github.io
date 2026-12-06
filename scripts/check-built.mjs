@@ -8,7 +8,9 @@
 // JSON-LD with Organization, WebSite, SoftwareApplication and two VideoObject; on a "/docs/" page
 // no TechArticle and BreadcrumbList; or when any file under dist breaks the image or video size
 // limits. Visible text is the HTML with the script and style blocks removed, so text that only a
-// script would emit (Review Focus 3) is not counted as present.
+// script would emit (Review Focus 3) is not counted as present. A static-build redirect page
+// (Task S2's meta-refresh documents, robots noindex by construction) is transient, so it holds
+// the canonical rule only, and its target mapping is check-redirects' job.
 //
 // Run: node scripts/check-built.mjs dist
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -63,6 +65,18 @@ function ldCount(ld, type) {
 export function checkPage({ path, html }) {
   const out = [];
   const visible = visibleHtml(html);
+  const canonical = (html.match(/<link\b[^>]*rel=["']canonical["'][^>]*>/i) || [])[0];
+  const canonicalHref = canonical ? (canonical.match(/href=["']([^"']*)["']/i) || [])[1] : "";
+  if (!canonicalHref) {
+    out.push("missing canonical link");
+  } else if (!canonicalHref.startsWith(SITE)) {
+    out.push(`canonical is not absolute to ${SITE} (got ${canonicalHref})`);
+  }
+  // A static-build redirect page, the Astro meta-refresh document for an old URL (docs revamp
+  // Task S2, robots noindex by construction). It is transient, so the content rules do not
+  // apply; the mapping it points at is check-redirects' job, and the canonical is the one rule
+  // it still holds.
+  if (/<meta\b[^>]*http-equiv=["']refresh["'][^>]*>/i.test(html)) return out;
   const h1s = visible.match(/<h1[\s>]/gi) || [];
   if (h1s.length !== 1) out.push(`expected exactly one h1, found ${h1s.length}`);
   const title = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1];
@@ -81,13 +95,6 @@ export function checkPage({ path, html }) {
   } else {
     if (d.length < 120 || d.length > 160) out.push(`description is ${d.length} characters (want 120 to 160)`);
     if (t && d.startsWith(t)) out.push("description opens with the title");
-  }
-  const canonical = (html.match(/<link\b[^>]*rel=["']canonical["'][^>]*>/i) || [])[0];
-  const canonicalHref = canonical ? (canonical.match(/href=["']([^"']*)["']/i) || [])[1] : "";
-  if (!canonicalHref) {
-    out.push("missing canonical link");
-  } else if (!canonicalHref.startsWith(SITE)) {
-    out.push(`canonical is not absolute to ${SITE} (got ${canonicalHref})`);
   }
   if (!/<meta\b[^>]*property=["']og:image["'][^>]*>/i.test(html)) out.push("missing og:image");
   if (!/<meta\b[^>]*name=["']twitter:card["'][^>]*>/i.test(html)) out.push("missing twitter:card");

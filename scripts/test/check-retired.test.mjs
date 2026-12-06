@@ -47,3 +47,15 @@ test("a hit below a fence reports the real line number", () => {
   assert.match(out, /^line 7: retired term "chats"/);
   assert.match(out, /open the chats page/);
 });
+
+// URL paths are machine data (the old-URL redirect map, Task S2). A term inside a path passes;
+// in the prose around the path it still fails.
+test("a retired term inside a URL path passes", () => {
+  assert.deepEqual(checkText('"/docs/features/chats/": "/docs/concepts/"'), []);
+});
+test("a retired term in the prose around a URL still fails", () => {
+  assert.match(
+    checkText("the old /docs/features/chats/ page was the chats page").join("\n"),
+    /chats/,
+  );
+});
