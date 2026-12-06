@@ -25,25 +25,30 @@ export default defineConfig({
         linksValidator(),
       ],
       sidebar: [
-        // The four docs groups (spec 4.2). Starlight 0.43 refuses a build when a sidebar slug
-        // names no content entry, so each task that lands a page registers its items here.
+        // The four docs groups (spec 4.2). "Get started" is explicit; the other three groups
+        // autogenerate by directory (lead ruling), so the writers who land those pages order
+        // with sidebar.order frontmatter and never edit this file. Starlight 0.43 refuses a
+        // build when an explicit slug names no content entry, so Get started lists only the
+        // pages that exist; docs/quickstart registers when the quickstart page lands.
         {
           label: "Get started",
           items: [
             { label: "What is Primer", slug: "docs" },
+            { label: "Install", slug: "docs/install" },
+            { label: "Core concepts", slug: "docs/concepts" },
           ],
         },
         {
           label: "Guides",
-          items: [],
+          items: [{ autogenerate: { directory: "docs/guides" } }],
         },
         {
           label: "Run in production",
-          items: [],
+          items: [{ autogenerate: { directory: "docs/production" } }],
         },
         {
           label: "Reference",
-          items: [],
+          items: [{ autogenerate: { directory: "docs/reference" } }],
         },
       ],
     }),

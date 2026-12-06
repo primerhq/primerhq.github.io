@@ -1,0 +1,46 @@
+---
+title: "Core concepts: how Primer fits together"
+description: "The nine moving parts of Primer, one short section each: sessions, agents, graphs, workspaces, collections, triggers, toolsets, providers and the primer agent."
+---
+
+Primer is organized around one idea: work that outlives a chat. The sections below name the moving parts, one each. Every one of them is something you can create, inspect and delete from the console or with a tool call.
+
+## Sessions
+
+A session is one agent or one graph, working inside a workspace. It has a durable record: who started it, what it is bound to, what it is doing, and what it produced. Sessions move between states: running while a turn is in flight, waiting between turns, parked while they hold on a person, an event or a timer, and ended when the work is done. Parking is the core mechanism: a session can yield mid-turn and resume later, on the same machine, hours or days later, with its state intact.
+
+## Agents
+
+An agent is a stored definition: a model profile, a system prompt, the tools it may call and the caps on what it may do. Agents do not run on their own; they run inside sessions, one turn at a time. You can create as many agents as you need and bind any of them to a session, and the same agent can run in many sessions at once.
+
+## Graphs
+
+A graph is a set of nodes and edges that run agents, tools and sub-graphs in steps, in a fixed order you design. Nodes hold the work, edges hold the routing, including routers that send the run back to an earlier node until a condition holds, with a cap on how many rounds that may take. Graphs are how you build multi-step flows like "research, then critique, then revise" as one durable unit of work rather than one long prompt.
+
+## Workspaces
+
+A workspace is the filesystem and git state that sessions share. It is the place where files live between turns and where shell commands and file tools act. Workspaces come from a provider: a local directory, a Docker container, a Kubernetes pod or a git checkout, and a session created in a workspace inherits its files, its `agents.md` and its environment.
+
+## Collections
+
+A collection is a named tree of documents, with optional search over them. Collections are how knowledge reaches agents: a runbook, a wiki, a product spec, a codebase's docs. Some collections are git-backed, so they update with the repo, and a collection with search enabled answers "what does our documentation say" with the actual stored text, not a model's memory.
+
+## Triggers
+
+A trigger is a source of fires: a delay, a schedule, a webhook call or a channel message. A trigger by itself does nothing; its subscriptions say what each fire does, such as starting a session in a named workspace. This is what makes Primer a scheduler, not a chat box: the same session can be started by a person, by a cron expression, by a deploy hook or by a message in Slack.
+
+## Toolsets
+
+A toolset is a named group of tools, and every tool has a scoped id of the form `toolset__tool`. Toolsets are how capability reaches a session: the built-in ones cover files, shells, web, sessions, knowledge and the platform's own administration; MCP toolsets connect external servers; Python toolsets are code you write and register. An agent's tool grants are scoped ids, so what an agent can call is explicit and reviewable.
+
+## Providers
+
+A provider is where the models come from: an LLM provider registered with its kind and credentials (an API key for OpenAI-compatible, Anthropic, Gemini or OpenRouter endpoints; a local Ollama or LM Studio endpoint), plus the model profiles that pair a provider with a model and its settings. Sessions and agents bind to profiles, so you can run one agent on a large model and another on a small one, and move work between them without rewriting the agent.
+
+## The primer agent
+
+The primer agent is the default assistant seeded into every install. You tell it in plain language what you want, and it works the platform on your behalf: reading the platform wiki, finding and calling tools, creating providers, agents, graphs and triggers, and running the flows the wiki documents. Its companion, the builder agent, constructs and edits those platform objects on request. Together they are the shortest path from "I want X" to the tool calls that make it.
+
+## Where to go next
+
+Each of these has a guide that walks it end to end, with the console steps and the equivalent tool calls: scheduled work, agents that check each other, events and webhooks, people in the loop, knowledge, workspaces, channels, MCP and models. Start with [What is Primer](/docs/) for the whole model, or the install page to get a server running.
