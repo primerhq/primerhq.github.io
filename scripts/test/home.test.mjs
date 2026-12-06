@@ -54,13 +54,11 @@ for (const name of ["story-a", "story-b"]) {
   });
 }
 
-// While the lead has not cut the final clips, duration and uploadDate are "TBD";
-// print a warning (never fail) so a build run with them still in place says so.
+// The final clips are cut: duration and uploadDate are real values (an ISO 8601
+// duration and a date), never the "TBD" placeholders.
 for (const name of ["story-a", "story-b"]) {
   const m = media[name];
   for (const field of ["duration", "uploadDate"]) {
-    if (m[field] === "TBD") {
-      console.warn(`media.json: ${name}.${field} is still "TBD"; the lead fills it in before merge`);
-    }
+    assert.notEqual(m[field], "TBD", `${name}.${field} is still "TBD"`);
   }
 }
