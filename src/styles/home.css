@@ -1,0 +1,476 @@
+/* The Primer homepage (docs revamp Task S7): the console's palette and type via theme.css,
+   dark and light. The two hero videos sit side by side and stack (A first) below 760px. */
+
+@import "./theme.css";
+
+:root {
+  --home-surface: color-mix(in oklab, var(--sl-color-black) 93%, var(--sl-color-accent));
+  --home-max: 1080px;
+}
+
+.home {
+  font-family: var(--sl-font-system);
+  color: var(--sl-color-text);
+  background: var(--sl-color-black);
+}
+
+.home a:not(.home-btn):not(.home-card) {
+  color: var(--sl-color-text-accent);
+}
+
+/* Nav (spec 4.1, section 1) */
+
+.home-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 13px 24px;
+  background: color-mix(in oklab, var(--sl-color-black) 84%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+.home-wordmark {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--sl-color-text);
+  text-decoration: none;
+}
+
+.home-nav-links {
+  display: flex;
+  gap: 18px;
+  margin-left: auto;
+}
+
+.home-nav-links a {
+  color: var(--sl-color-text);
+  text-decoration: none;
+  font-size: 15px;
+}
+
+.home-nav-links a:hover {
+  color: var(--sl-color-text-accent);
+}
+
+.home-nav-cta {
+  padding: 8px 14px;
+  font-size: 14.5px;
+}
+
+/* Hero (spec 4.1, section 2) */
+
+.home-hero {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 68px 24px 0;
+  text-align: center;
+}
+
+.home-hero h1 {
+  margin: 0 0 18px;
+  font-size: clamp(32px, 5vw, 50px);
+  line-height: 1.12;
+  letter-spacing: -0.5px;
+}
+
+.home-def {
+  margin: 0 0 10px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.home-pitch {
+  margin: 0 auto;
+  max-width: 660px;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--sl-color-gray-1);
+}
+
+.home-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin: 26px 0 6px;
+}
+
+.home-btn {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 15.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home-btn-primary {
+  background: var(--sl-color-bg-accent);
+  color: var(--sl-color-text-invert);
+}
+
+.home-btn-ghost {
+  border: 1px solid var(--sl-color-hairline);
+  color: var(--sl-color-text);
+}
+
+.home-btn-ghost:hover {
+  border-color: var(--sl-color-accent);
+}
+
+/* The two stories, side by side (A first); stacked below 760px */
+
+.home-stories {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 980px;
+  margin: 38px auto 0;
+  padding: 0;
+}
+
+.home-story {
+  margin: 0;
+  text-align: left;
+}
+
+.home-story video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--sl-color-hairline);
+  background: var(--sl-color-gray-5);
+}
+
+.home-story-title {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.home-sped-up {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--sl-color-bg-accent);
+  color: var(--sl-color-text-invert);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+
+.home-story-steps {
+  margin: 5px 0 0;
+  font-size: 14px;
+  color: var(--sl-color-gray-1);
+}
+
+/* Sections */
+
+.home-section {
+  max-width: var(--home-max);
+  margin: 0 auto;
+  padding: 58px 24px 0;
+}
+
+.home-section h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  letter-spacing: -0.3px;
+}
+
+.home-section-lede {
+  margin: 0 0 26px;
+  max-width: 700px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--sl-color-gray-1);
+}
+
+/* Running in five minutes (spec 4.1, section 3) */
+
+.home-steps {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-step {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 4px 14px;
+}
+
+.home-step-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-text-accent);
+  font-weight: 700;
+}
+
+.home-step-body {
+  min-width: 0;
+}
+
+.home-step-body h3 {
+  margin: 4px 0 6px;
+  font-size: 17.5px;
+}
+
+.home-step-body p {
+  margin: 0 0 10px;
+  max-width: 640px;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--sl-color-gray-1);
+}
+
+.home-cmd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 4px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--sl-color-bg-inline-code);
+  overflow-x: auto;
+}
+
+.home-cmd code {
+  font-family: var(--sl-font-mono);
+  font-size: 13.5px;
+}
+
+.home-copy {
+  padding: 4px 10px;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sl-color-text);
+  font-family: var(--sl-font-system);
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.home-copy:hover {
+  border-color: var(--sl-color-accent);
+  color: var(--sl-color-text-accent);
+}
+
+/* Why it's an operating system (spec 4.1, section 4) */
+
+.home-pillars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.home-pillar {
+  padding: 20px;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 10px;
+  background: var(--home-surface);
+}
+
+.home-pillar h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.home-pillar p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--sl-color-gray-1);
+}
+
+/* The OS, mapped (spec 4.1, section 5) */
+
+.home-table-wrap {
+  overflow-x: auto;
+}
+
+.home-os-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.home-os-table th,
+.home-os-table td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+.home-os-table th {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-1);
+}
+
+.home-os-table td:first-child {
+  color: var(--sl-color-gray-1);
+}
+
+.home-os-table td:last-child {
+  font-weight: 500;
+}
+
+/* What people run on it (spec 4.1, section 6) */
+
+.home-use-cases {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.home-card {
+  display: block;
+  padding: 20px;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 10px;
+  background: var(--home-surface);
+  color: var(--sl-color-text);
+  text-decoration: none;
+}
+
+.home-card:hover {
+  border-color: var(--sl-color-accent);
+}
+
+.home-card h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.home-card p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--sl-color-gray-1);
+}
+
+/* Yours, end to end (spec 4.1, section 7) */
+
+.home-yours {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 720px;
+}
+
+.home-yours li {
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--sl-color-hairline);
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--sl-color-gray-1);
+}
+
+.home-yours li:first-child {
+  border-top: 1px solid var(--sl-color-hairline);
+}
+
+.home-yours strong {
+  color: var(--sl-color-text);
+  font-weight: 600;
+}
+
+/* Questions (spec 4.1, section 8) */
+
+.home-questions {
+  display: grid;
+  gap: 26px;
+  max-width: 780px;
+}
+
+.home-questions h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.home-questions p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--sl-color-gray-1);
+}
+
+/* Closing call to action (spec 4.1, section 9) */
+
+.home-close {
+  padding: 64px 24px 30px;
+  text-align: center;
+}
+
+.home-close h2 {
+  margin: 0 0 22px;
+  font-size: 30px;
+  letter-spacing: -0.3px;
+}
+
+/* Footer */
+
+.home-footer {
+  padding: 22px 24px;
+  border-top: 1px solid var(--sl-color-hairline);
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--sl-color-gray-1);
+}
+
+.home-footer a {
+  color: var(--sl-color-text-accent);
+}
+
+/* Narrow screens */
+
+@media (max-width: 760px) {
+  .home-stories {
+    grid-template-columns: 1fr;
+  }
+
+  .home-pillars {
+    grid-template-columns: 1fr;
+  }
+
+  .home-use-cases {
+    grid-template-columns: 1fr;
+  }
+
+  .home-nav-links {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 900px) and (min-width: 761px) {
+  .home-use-cases {
+    grid-template-columns: 1fr 1fr;
+  }
+}
