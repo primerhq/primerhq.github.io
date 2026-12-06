@@ -1,0 +1,65 @@
+---
+title: "Agents that check each other"
+description: "A graph with a researcher node and a critic node, a router that loops back with the critic's feedback until it approves, and a scheduled trigger each night."
+sidebar:
+  order: 6
+---
+
+A graph is a stored workflow. Nodes run agents in steps and edges decide which node runs next, so you can wire one agent's output into another's review and loop the pair until the review passes. The pattern below is a researcher node and a critic node with a `json_path` router that sends the run back to the researcher with the critic's feedback until the critic approves, then on to a publisher that repeats the approved report.
+
+## Ask the primer agent
+
+The ask below is a real task given to the primer agent in the console. It asks for a nightly report from the PostgreSQL release notes that a critic signs off on, and it names the shape it wants, a graph with a loop and a scheduled trigger.
+
+> Set up a nightly research report with a sign-off. Every night at 02:00 UTC, research what changed in the PostgreSQL release notes (the public news page at postgresql.org), and give me a short report that a critic signs off on. Post the approved report as the session's final answer in the console (no channel). Build it as a graph with a researcher node and a critic node, with a json_path router that loops back to the researcher until the critic approves the report, and max_iterations set. A scheduled trigger starts the graph every night at 02:00 UTC, and each run executes the graph in a fresh session whose transcript ends with the approved report.
+
+## What the agent builds
+
+On a real run against a real model, the agent stores three agents. The researcher reads the postgresql.org news page and writes a short Markdown report. The critic gets no tools and answers JSON with two fields, `approved` and `feedback`. The publisher repeats the approved report word for word.
+
+The graph joins them in this order. `begin` runs first, then the `researcher` node, then the `critic` node, then a conditional edge, then the `publisher` node, then `end`. The critic node carries a `response_format` with the `approved` and `feedback` fields, and its conditional edge holds a `json_path` router. One branch sends the run to the publisher when `approved` is true, and the default edge sends it back to the researcher, where the input template carries the previous report and the critic's feedback.
+
+The stored graph caps the loop with `max_iterations` of 12 and lands on the publisher at the cap with `on_max_iterations`, so the cap is a landing, not a failure. A graph with a cycle will not run without the cap.
+
+The scheduled trigger starts the graph on the clock. Its subscription is of kind `graph_fresh_session`, so every fire starts a fresh session that runs the whole graph, and the run's transcript ends with the approved report.
+
+## How the loop runs
+
+Each pass has two turns. The researcher writes the report, and the critic answers the verdict as JSON. The critic's `response_format` is what makes the routing work. A node with a `response_format` is a data-shaping turn, is offered no tools, and fills its `parsed` output, which is all a `json_path` router reads. When `approved` is false, the default edge sends the run back to the researcher, and the researcher's input template names the previous report and the feedback to address. When `approved` is true, the branch sends the run to the publisher, which repeats the report word for word, and the run ends at the `end` node.
+
+## What a run looks like
+
+The example below is the shape of a real nightly run, with the ids and times left out.
+
+1. The researcher writes a first report from the news page.
+2. The critic rejects it with named fixes, such as unverified claims to check against the official sources.
+3. The loop sends the report and the feedback back to the researcher, which writes a second report.
+4. The critic rejects it again, this time naming a section that does not hold up.
+5. The third report carries the fixes, and the critic answers with `approved` set to true.
+6. The publisher repeats the approved report word for word, and the run ends `completed`.
+
+Three research passes, two rejections and one approval, and the transcript ends with the approved report as the session's final message. The run's session ends when the graph completes, which is how you can tell the result has landed.
+
+## In the console
+
+Fire the trigger with the console's Fire now control, or wait for the 02:00 tick. The fresh session appears in the workspace's session list while the run is in flight, and its transcript shows each pass, the rejections and the approval, with the report as the final record.
+
+## The equivalent tool calls
+
+The stored graph, created with `system__create_graph`:
+
+```json
+{"tool": "system__create_graph", "arguments": {"entity": {"id": "pg-nightly-report", "description": "researcher -> critic loop until approved, then publish", "max_iterations": 12, "on_max_iterations": "publisher", "nodes": [{"kind": "begin", "id": "begin"}, {"kind": "agent", "id": "researcher", "agent_id": "pg-researcher", "input_template": "Research what changed in PostgreSQL (news page https://www.postgresql.org/about/news/) and write the short report.{% if nodes.critic is defined %}\nYour previous report:\n{{ nodes.researcher.text }}\nCritic feedback to address:\n{{ nodes.critic.parsed.feedback }}{% endif %}"}, {"kind": "agent", "id": "critic", "agent_id": "pg-critic", "input_template": "Review this report:\n{{ nodes.researcher.text }}", "response_format": {"type": "object", "properties": {"approved": {"type": "boolean"}, "feedback": {"type": "string"}}, "required": ["approved", "feedback"]}}, {"kind": "agent", "id": "publisher", "agent_id": "pg-publisher", "input_template": "{{ nodes.researcher.text }}"}, {"kind": "end", "id": "end"}], "edges": [{"kind": "static", "from_node": "begin", "to_node": "researcher"}, {"kind": "static", "from_node": "researcher", "to_node": "critic"}, {"kind": "conditional", "from_node": "critic", "router": {"kind": "json_path", "branches": [{"conditions": [{"path": "approved", "op": "eq", "value": true}], "to_node": "publisher"}], "default_to": "researcher"}}, {"kind": "static", "from_node": "publisher", "to_node": "end"}]}}}
+```
+
+Start it on the clock with a `graph_fresh_session` subscription:
+
+```json
+{"tool": "trigger__create_subscription", "arguments": {"trigger_id": "<trigger id>", "config": {"kind": "graph_fresh_session", "workspace_id": "<workspace id>", "graph_id": "pg-nightly-report"}, "payload_template": "{\"fired_at\": \"{{ fired_at }}\"}", "parallelism": "skip"}}
+```
+
+Fire it now with `trigger__fire_now` and the trigger's `id`. The result's `artefact_id` names the run session, and the trigger row reads the fire in `last_fired_at`.
+
+## Where to go next
+
+[Run work on a schedule](/docs/guides/scheduled-work/) is the single-session version of this pattern. [Keep a person in the loop](/docs/guides/people-in-the-loop/) covers the waits a run can hold on a person, and [Core concepts](/docs/concepts/) defines nodes, edges and the rest.
