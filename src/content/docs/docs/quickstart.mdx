@@ -1,0 +1,32 @@
+---
+title: "Your first long-running task"
+description: "Start Primer in Docker, connect a model, and give the primer agent a task that keeps working after you close the console."
+---
+
+Primer is the operating system for work that outlives a session. This page starts a server, connects a model and gives the primer agent a daily task it sets up and runs on its own.
+
+## Step 1. Start Primer with Docker
+
+```
+docker run -d --name primer -p 8000:8000 -v primer-data:/app/data ghcr.io/primerhq/primer:latest
+```
+
+The image starts the API and the worker on port 8000. The named volume mounted at `/app/data` is where the image keeps its data, so the database and the work inside it survive container restarts. The install page covers pipx and source installs.
+
+## Step 2. Open the console and connect a model
+
+Open the console at `http://127.0.0.1:8000/console/` and register the first user, who becomes the admin of the install. The setup wizard then creates an LLM provider and a model profile. It works out of the box with an API key, for OpenAI-compatible, Anthropic, Gemini or OpenRouter endpoints, or with the OpenAI-compatible endpoint of a local Ollama or LM Studio. Subscription logins such as Claude Code need a CLI logged in on the host, and the models guide covers them.
+
+## Step 3. Tell the primer agent what you want done
+
+Once the provider and profile exist, the wizard seeds the default agents, and the primer agent is ready to work. Give it a task in plain language. The ask below is a real one, and the agent comes back with the whole setup built.
+
+> Set up a daily GitHub digest. Every morning at 08:00 UTC, check https://www.githubstatus.com and the open issues of the GitHub repo primerhq/primer, and write me a short digest of what changed (one line of 'all quiet' is fine when nothing is worth reporting). If GitHub is down, or a new issue looks urgent, alert me right away instead of waiting for the digest. Post the digest and any alert as the session's final answer in the console (no channel). Build this as sessions plus a scheduled trigger: a digest session and a watch session, with a scheduled trigger that runs the digest every day at 08:00 UTC, in a fresh session each time it fires.
+
+What the agent built for this ask, on a real run against a real model. It stores an agent with a digest mode and a watch mode in a workspace of its own, starts a watch session that parks on a timer and re-checks every 30 minutes, and creates a scheduled trigger on a five-field cron at 08:00 UTC. Every fire starts a fresh session of the digest agent, the digest arrives as the session's final answer in the console, and the watch session alerts you right away when a source is down.
+
+From here the work runs unattended. The scheduled work guide walks the trigger's next fire, the fire-now control, the result and the pause and off switches.
+
+## Where to go next
+
+[Run work on a schedule](/docs/guides/scheduled-work/) walks the trigger, the subscription and the console controls end to end. [Core concepts](/docs/concepts/) names every part the agent built.

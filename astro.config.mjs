@@ -29,12 +29,13 @@ export default defineConfig({
         // autogenerate by directory (lead ruling), so the writers who land those pages order
         // with sidebar.order frontmatter and never edit this file. Starlight 0.43 refuses a
         // build when an explicit slug names no content entry, so Get started lists only the
-        // pages that exist; docs/quickstart registers when the quickstart page lands.
+        // pages that exist.
         {
           label: "Get started",
           items: [
             { label: "What is Primer", slug: "docs" },
             { label: "Install", slug: "docs/install" },
+            { label: "Quickstart", slug: "docs/quickstart" },
             { label: "Core concepts", slug: "docs/concepts" },
           ],
         },
