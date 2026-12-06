@@ -1,0 +1,42 @@
+---
+// Running in five minutes (docs revamp Task S7, spec 4.1 section 3): the base quickstart's
+// three steps, with a copy button that copies the bare command, so the copied text runs as
+// is (Review Focus 5, no "$ " prompt).
+---
+
+<section id="quickstart" class="home-section">
+  <h2>Running in five minutes</h2>
+  <p class="home-section-lede">
+    The <a href="/docs/quickstart/">quickstart</a> walks these three steps end to end, with the real ask and what the agent built for it. The <a href="/docs/install/">install page</a> covers pipx, source and production.
+  </p>
+  <ol class="home-steps">
+    <li class="home-step">
+      <span class="home-step-num" aria-hidden="true">1</span>
+      <div class="home-step-body">
+        <h3>Start Primer</h3>
+        <p>
+          The image starts the API and the worker on port 8000. The named volume at <code>/app/data</code> is where the image keeps its data, so the database and the work inside it survive container restarts.
+        </p>
+        <pre class="home-cmd"><code>docker run -d --name primer -p 8000:8000 -v primer-data:/app/data ghcr.io/primerhq/primer:latest</code><button class="home-copy" data-copy="docker run -d --name primer -p 8000:8000 -v primer-data:/app/data ghcr.io/primerhq/primer:latest" aria-label="Copy the Docker command">Copy</button></pre>
+      </div>
+    </li>
+    <li class="home-step">
+      <span class="home-step-num" aria-hidden="true">2</span>
+      <div class="home-step-body">
+        <h3>Open the console and connect a model</h3>
+        <p>
+          Open the console at <code>http://127.0.0.1:8000/console/</code> and register the first user, who becomes the admin of the install. The setup wizard creates the LLM provider and the model profile. API-key providers work out of the box, for OpenAI-compatible, Anthropic, Gemini or OpenRouter endpoints, or with the OpenAI-compatible endpoint of a local Ollama or LM Studio.
+        </p>
+      </div>
+    </li>
+    <li class="home-step">
+      <span class="home-step-num" aria-hidden="true">3</span>
+      <div class="home-step-body">
+        <h3>Tell the primer agent what you want done</h3>
+        <p>
+          In plain language. The primer agent reads the platform wiki, finds the tools and builds the setup, the sessions, the trigger, the whole of it. <a href="/docs/quickstart/">Read the quickstart</a> for the real ask and what the agent built for it.
+        </p>
+      </div>
+    </li>
+  </ol>
+</section>

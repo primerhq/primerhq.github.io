@@ -1,0 +1,36 @@
+---
+// The four pillars (docs revamp Task S7, spec 4.1 section 4): the pillar text from spec 3,
+// as the What is Primer page carries it, each with its console screenshot.
+import { Image } from "astro:assets";
+import pillarSessions from "../../assets/home/pillar-sessions.webp";
+import pillarModels from "../../assets/home/pillar-models.webp";
+import pillarKnowledge from "../../assets/home/pillar-knowledge.webp";
+import pillarPeople from "../../assets/home/pillar-people.webp";
+---
+
+<section id="pillars" class="home-section">
+  <h2>Why it's an operating system</h2>
+  <p class="home-section-lede">An operating system runs your processes, schedules their work, keeps their files and moves messages between them, and lets programs talk to hardware through drivers. Primer does the same for AI agents.</p>
+  <div class="home-pillars">
+    <div class="home-pillar">
+      <Image src={pillarSessions} alt="The session document with the agent's build summary" width={1280} height={800} loading="lazy" />
+      <h3>Work that outlives a chat</h3>
+      <p>Sessions park and resume; scheduled, delayed, webhook and channel triggers start them; event waits hand work back exactly when it unblocks.</p>
+    </div>
+    <div class="home-pillar">
+      <Image src={pillarModels} alt="The Agent runtimes providers view with the Claude Code login" width={1280} height={800} loading="lazy" />
+      <h3>Any model, kept in its lane</h3>
+      <p>Providers for Anthropic, OpenAI-compatible, Gemini, Ollama, OpenRouter and subscription logins; lean context and compaction so small models do real work.</p>
+    </div>
+    <div class="home-pillar">
+      <Image src={pillarKnowledge} alt="The collections overlay with the platform wiki" width={1280} height={800} loading="lazy" />
+      <h3>Knowledge agents can use</h3>
+      <p>Collections, the wiki, runbooks, git-backed collections and semantic search.</p>
+    </div>
+    <div class="home-pillar">
+      <Image src={pillarPeople} alt="The question card the agent is asking, with Monday and Friday choices" width={1280} height={800} loading="lazy" />
+      <h3>People in the loop</h3>
+      <p>The console, the canvas, questions, approvals and Stop waiting.</p>
+    </div>
+  </div>
+</section>

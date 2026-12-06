@@ -1,0 +1,28 @@
+{
+  "story-a": {
+    "mp4": "/media/story-a.mp4",
+    "webm": "/media/story-a.webm",
+    "poster": "/media/story-a-poster.webp",
+    "width": 960,
+    "height": 600,
+    "duration": "PT15.4S",
+    "uploadDate": "2026-12-07",
+    "caption": "Set it once. It keeps working.",
+    "steps": "The ask, then sessions and a daily trigger, then the report arrives. The trigger was fired early for the recording.",
+    "name": "Set it once. It keeps working.",
+    "description": "A daily GitHub digest, built by the primer agent from one ask. It stores a digest agent, starts a watch session that re-checks every 30 minutes, and a scheduled trigger starts a fresh digest session every morning at 08:00 UTC."
+  },
+  "story-b": {
+    "mp4": "/media/story-b.mp4",
+    "webm": "/media/story-b.webm",
+    "poster": "/media/story-b-poster.webp",
+    "width": 960,
+    "height": 600,
+    "duration": "PT15.2S",
+    "uploadDate": "2026-12-07",
+    "caption": "Two agents argue. You get the answer.",
+    "steps": "The ask, then a researcher and a critic on a nightly cron, then an approved report.",
+    "name": "Two agents argue. You get the answer.",
+    "description": "A nightly scheduled trigger starts a graph. A researcher writes the report, a critic checks it, and a router sends the two back to each other with the critic's feedback until the critic approves."
+  }
+}
