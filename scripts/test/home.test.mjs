@@ -62,3 +62,17 @@ for (const name of ["story-a", "story-b"]) {
     assert.notEqual(m[field], "TBD", `${name}.${field} is still "TBD"`);
   }
 }
+
+// The descriptions are the record of what each cut shows (docs revamp final fix):
+// pin them exactly, so a later edit cannot drift from the cut without a test change.
+const DESCRIPTIONS = {
+  "story-a":
+    "A daily GitHub digest, built by the primer agent from one ask. It stores a digest agent and a watch agent, runs the watch once as a check, and one scheduled trigger starts a fresh digest session every morning at 08:00 UTC.",
+  "story-b":
+    "A nightly scheduled trigger starts a graph. A researcher writes the report, a critic checks it, and a router sends the two back to each other with the critic's feedback until the critic approves.",
+};
+for (const name of ["story-a", "story-b"]) {
+  test(`media.json ${name} description matches the recorded cut`, () => {
+    assert.equal(media[name].description, DESCRIPTIONS[name]);
+  });
+}
