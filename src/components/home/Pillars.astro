@@ -1,6 +1,11 @@
 ---
 // The four pillars (docs revamp Task S7, spec 4.1 section 4): the pillar text from spec 3,
-// as the What is Primer page carries it.
+// as the What is Primer page carries it, each with its console screenshot.
+import { Image } from "astro:assets";
+import pillarSessions from "../../assets/home/pillar-sessions.webp";
+import pillarModels from "../../assets/home/pillar-models.webp";
+import pillarKnowledge from "../../assets/home/pillar-knowledge.webp";
+import pillarPeople from "../../assets/home/pillar-people.webp";
 ---
 
 <section id="pillars" class="home-section">
@@ -8,18 +13,22 @@
   <p class="home-section-lede">An operating system runs your processes, schedules their work, keeps their files and moves messages between them, and lets programs talk to hardware through drivers. Primer does the same for AI agents.</p>
   <div class="home-pillars">
     <div class="home-pillar">
+      <Image src={pillarSessions} alt="The primer console session view with the workspace sidebar" width={1280} height={800} loading="lazy" />
       <h3>Work that outlives a chat</h3>
       <p>Sessions park and resume; scheduled, delayed, webhook and channel triggers start them; event waits hand work back exactly when it unblocks.</p>
     </div>
     <div class="home-pillar">
+      <Image src={pillarModels} alt="The primer console Providers panel with the register button" width={1280} height={800} loading="lazy" />
       <h3>Any model, kept in its lane</h3>
       <p>Providers for Anthropic, OpenAI-compatible, Gemini, Ollama, OpenRouter and subscription logins; lean context and compaction so small models do real work.</p>
     </div>
     <div class="home-pillar">
+      <Image src={pillarKnowledge} alt="The primer console Collections panel with the system wiki collection" width={1280} height={800} loading="lazy" />
       <h3>Knowledge agents can use</h3>
       <p>Collections, the wiki, runbooks, git-backed collections and semantic search.</p>
     </div>
     <div class="home-pillar">
+      <Image src={pillarPeople} alt="The primer console with the Needs you panel and the main session" width={1280} height={800} loading="lazy" />
       <h3>People in the loop</h3>
       <p>The console, the canvas, questions, approvals and Stop waiting.</p>
     </div>

@@ -287,6 +287,12 @@
   background: var(--home-surface);
 }
 
+.home-pillar img {
+  width: 100%;
+  height: auto;
+  margin: 0 0 12px;
+}
+
 .home-pillar h3 {
   margin: 0 0 8px;
   font-size: 18px;
