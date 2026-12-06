@@ -20,7 +20,9 @@ export function pageSet(root) {
   for (const file of walk(root)) {
     if (!file.endsWith("index.html")) continue;
     const rel = relative(root, dirname(file)).split("\\").join("/");
-    pages.add(rel === "." ? "/" : `/${rel}/`);
+    // path.relative answers "" for equal paths, so the dist root index
+    // maps to "/" rather than "//".
+    pages.add(!rel ? "/" : `/${rel}/`);
   }
   return pages;
 }
