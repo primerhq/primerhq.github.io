@@ -1,0 +1,69 @@
+---
+title: "React to events and webhooks"
+description: "An outside system starts work with a POST to the trigger's public URL. A session parks on the events it names, on another session's reply or on its own end."
+sidebar:
+  order: 7
+---
+
+A webhook trigger is how an outside system starts work in Primer. It is a trigger whose fire is a plain `POST /v1/webhooks/<token>` from any HTTP client, and its subscriptions say what each fire does, such as starting a session. On the other side of the event bus, a running session can park its own turn until an event it names arrives.
+
+## How does an outside system start work
+
+Create a trigger of kind `webhook` in the console's triggers view. The server mints a 32-hex token and the console builds the public URL from it. The token is served only to the trigger's owner and to admins; everyone else sees it masked. Then add a subscription that starts work, and hand the URL to the outside system. Its POST is the fire.
+
+The same three operations as tool calls, and the fire itself, which needs no auth header because the token in the path is the credential:
+
+```json
+{"tool": "trigger__create", "arguments": {"slug": "deploys", "name": "Deploys", "config": {"kind": "webhook"}}}
+```
+
+```json
+{"tool": "trigger__create_subscription", "arguments": {"trigger_id": "<trigger id>", "config": {"kind": "agent_fresh_session", "workspace_id": "<workspace id>", "agent_id": "<agent id>"}}}
+```
+
+```
+curl -X POST https://your-host/v1/webhooks/<token> -H "Content-Type: application/json" -d '{"note": "deploy started"}'
+```
+
+A fire answers with the accepted delivery, and the trigger row records `last_fired_at` and `last_fired_id`:
+
+```json
+{"delivery_id": "fire-tr-...", "status": "accepted"}
+```
+
+The subscription's `payload_template` is a Jinja template rendered against the fire context, `trigger_id`, `trigger_slug`, `kind`, `fired_at`, `fire_id`, and, for a webhook fire, `webhook_body`, `webhook_headers`, `webhook_query` and `webhook_method`, so the session's first message can carry the body of the call that fired it. `parallelism` is `skip` (the default, nothing starts while a session the subscription started is still at work) or `queue` (always start one).
+
+### Sign the calls
+
+Set an `hmac_secret` on the trigger and every inbound call must carry the `X-Primer-Signature` header, `sha256=<hex>`. With the recommended `X-Primer-Timestamp` header (unix seconds, within a 5-minute window) the signature is computed over the timestamp, a newline and the raw body, so a captured request cannot replay past the window and an exact replay inside the window is refused. The body-only signature is accepted only while `legacy_body_hmac` is on.
+
+## What can a session wait on
+
+`system__wait_for_event` parks the turn until a platform event matching the filter arrives, and the matching event is the tool result. While parked the session holds no lease and uses no compute, and any worker can resume it. A session whose binding was never switched reads its agent again at the resume, so a prompt or tool change made while it waited applies, and a session whose binding was switched keeps the frozen agent snapshot from the switch.
+
+```json
+{"tool": "system__wait_for_event", "arguments": {"event_types": ["trigger.fired"], "fields": [{"path": "entity_id", "op": "eq", "value": "<trigger id>"}], "timeout_seconds": 1800}}
+```
+
+The arguments are:
+
+- `event_types`, required, a list of event-type globs to wake on. A `trigger.fired` event names the trigger in `entity_id`.
+- `fields`, structural conditions, each `{path, op, value}` with `op` one of `eq`, `prefix` or `regex`. Paths resolve into the event envelope and then its payload.
+- `expr`, an optional Rego module for a richer predicate.
+- `timeout_seconds`. Omit it and the park falls back to the global yield cap. The tool then answers `{timed_out: true}`, and a cancel ends the wait with `{cancelled: true, cancel_reason}`.
+
+Two sibling tools pause the turn on other sources. `workspace_ext__subscribe_to_trigger` waits for one trigger's next fire, and `workspace_ext__subscribe_to_channel_event` waits for a matching channel event. Both make a `parked_session` subscription that deletes itself when the fire lands, which is the only way such a subscription is created.
+
+## How do I wait on another session
+
+`session.replied` fires once per reply a session makes, matched on the session's id. It is the wait for an interactive session, which never ends by itself. `session.ended` fires when an autonomous session ends, and only an autonomous session ends by itself. A wait on an interactive session's `session.ended` is refused, and the refusal names the wait to use instead.
+
+```json
+{"tool": "system__wait_for_event", "arguments": {"event_types": ["session.replied"], "fields": [{"path": "session_id", "op": "eq", "value": "<session id>"}], "timeout_seconds": 1800}}
+```
+
+In the console, the parked session shows what it waits on, and the Stop waiting bar above the composer ends the wait from a person's side. See [Keep a person in the loop](/docs/guides/people-in-the-loop/).
+
+## Where to go next
+
+[Core concepts](/docs/concepts/) explains sessions, triggers and the rest of the model. [Keep a person in the loop](/docs/guides/people-in-the-loop/) covers the waits a person answers, and [Give agents knowledge](/docs/guides/knowledge/) covers what the sessions this page starts have to read.
