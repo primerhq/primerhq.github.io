@@ -1,0 +1,23 @@
+---
+title: "The generated reference"
+description: "The reference of Primer generated from the pinned release, the REST pages per OpenAPI tag, the tool pages per toolset, the configuration fields and the CLI."
+sidebar:
+  order: 18
+---
+
+The reference is generated from the pinned release, not written by hand. An export against the live instance of the pinned commit writes the REST pages, the tool catalogue, the configuration reference and the CLI reference into the site, so a page and the code it describes cannot drift apart. When the pin moves, the reference is regenerated from the new commit.
+
+## What is each page
+
+| Page | What it holds | Generated from |
+|---|---|---|
+| [REST API](/docs/reference/api/agents/), one page per OpenAPI tag | Each tag's operations with method, path, parameters, request body and response schema names | the OpenAPI document of the pinned release |
+| Tool pages, one per toolset | Every agent-callable tool with its scoped id, purpose and input fields | the tool catalogue the wiki's generated pages use |
+| [Configuration](/docs/reference/configuration/) | Every `AppConfig` field with its `PRIMER_` variable, type, default and purpose | the `AppConfig` schema |
+| [CLI](/docs/reference/cli/) | Every `primer` command and flag with its default | the CLI of the pinned release |
+
+The 61 REST pages sit under `/docs/reference/api/` in the sidebar, one per tag of the OpenAPI document (the link above is the `agents` tag, and untagged operations share the `other` page). The tool pages group the 400-plus tools by toolset, so a page named after a toolset lists every tool that toolset registers. The configuration page walks every field of the `AppConfig` schema, including the nested provider blocks, and names the `PRIMER_` environment variable for each.
+
+## Where to go next
+
+[Production setup](/docs/production/setup/) is where an operator starts once the instance runs, and [Core concepts](/docs/concepts/) names the platform objects the reference documents.

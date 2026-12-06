@@ -1,0 +1,37 @@
+---
+title: "Upgrading Primer in place"
+description: "A new version upgrades the same database; boot-time data migrations move the rows forward-only, and a backup is all the operator takes."
+sidebar:
+  order: 17
+---
+
+Primer upgrades the database it already runs on. When a new version boots, it applies its own data migrations to the existing rows, stamps its version, and continues. There is no separate migration command, and no downgrade path.
+
+## What a new version does at boot
+
+`primer api`, `primer worker` and `primer init` all run the same preamble before anything else. Storage initializes, the content and event schemas apply, and then the ordered data migrations run (`primer/storage/migrations`). A migration transforms the shape of the rows, a renamed field, a row split into two, a value moved from one row to another, and it works through the storage layer so Postgres and SQLite behave identically.
+
+The module documents three properties that make this safe without a heavyweight framework:
+
+- Idempotent. Every migration is get-then-create, so a process death mid-run re-runs harmlessly on the next boot.
+- Stamped forward-only. `SystemState.schema_version` is stamped after each migration commits, so a crash resumes from the last completed version.
+- Ordered and pinned. The versions stay contiguous and unique, and a contract test pins that.
+
+A fresh install never runs the chain. It baselines straight to the latest version. And because the storage is schemaless JSONB with per-model tables created lazily on first use, there is no DDL to version. The migrations version the shape of the data inside the tables.
+
+## Before you upgrade
+
+Back up the database. Postgres is the system of record for the rows and the vector data, and the repo ships no backup tooling, so the dump or the snapshot is yours to take.
+
+## What the operator does
+
+1. Take the backup.
+2. Stop the worker processes. A `SIGTERM` gives 10 seconds for open connections (the uvicorn graceful shutdown), and the worker drains up to its `drain_timeout_seconds` (default 120) before the shutdown continues, so the pod or unit grace period must cover both.
+3. Deploy the new image or version and boot. The migrations run at boot, before the bootstrap, and a boot that dies mid-migration resumes from the last stamped version on its next start.
+4. Check `/v1/health`, and the scheduler is alive and not degraded.
+
+There is no downgrade. `schema_version` only moves forward, and a boot on the old version after a new one has stamped is not something the code attempts.
+
+## Where to go next
+
+[Production setup](/docs/production/setup/) names the values that stay constant across an upgrade, and [Deploy with Docker Compose or Kubernetes](/docs/production/deploy/) carries the grace-period notes a rollout needs.

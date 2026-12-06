@@ -1,0 +1,53 @@
+---
+title: "Production setup for Primer"
+description: "Point Primer at Postgres with pgvector, run the worker in-process or as its own process, and set the environment variables a multi-process deployment needs."
+sidebar:
+  order: 14
+---
+
+A production Primer runs on Postgres with the pgvector extension, with the scheduler on Postgres so any process can claim work, and with every setting reachable through an environment variable. Configure the database, the worker and the values below, and the deployment serves the console and the API at the address you choose.
+
+## The database
+
+Postgres is the store. The `vector` extension (pgvector) is required, because the vector store registry and the internal collections subsystem create tables that use it. The compose stack runs it with the `pgvector/pgvector` image, and its init script (`docker/postgres/init.sql`) executes `CREATE EXTENSION vector` exactly once, on the first boot against an empty data volume.
+
+The connection settings use the nested `db` shape, with the `__` delimiter between levels:
+
+```
+PRIMER_DB__PROVIDER=postgres
+PRIMER_DB__CONFIG__HOSTNAME=postgres
+PRIMER_DB__CONFIG__PORT=5432
+PRIMER_DB__CONFIG__DATABASE=primer
+PRIMER_DB__CONFIG__USERNAME=primer
+PRIMER_DB__CONFIG__PASSWORD=<the password>
+```
+
+The prefix is `PRIMER_` and the nested delimiter is `__`, the two rules that map an environment variable onto a configuration field. The legacy flat keys `PRIMER_DB_HOST` and friends are silently ignored, and with them the app falls back to the embedded SQLite at `~/.primer/db/data.sqlite`, so a typo here fails quietly instead of loudly. On a shared server, `PRIMER_DB_SCHEMA=<name>` places all of Primer's tables in a named schema.
+
+## The worker
+
+`primer api` serves the HTTP API and, by default, runs the worker pool inside the same process. Pass `--no-worker` to serve the API only, and start `primer worker` in its own process. A worker process runs the pool plus a minimal health and workers HTTP surface, and one API process behind several worker processes sharing the Postgres scheduler is the normal multi-process shape.
+
+The pool's knobs (concurrency, claim batch size, heartbeat, lease TTL, poll interval, drain timeout and retry backoff) live under the `worker` block of the configuration, and each one is also an environment variable, so a fleet can be tuned without a config file.
+
+## The configuration
+
+Every setting is a field of the `AppConfig` schema, and every field has an environment variable, the field path under the `PRIMER_` prefix with `__` between levels. The [configuration reference](/docs/reference/configuration/) lists each field with its variable, its type and its default.
+
+The values an operator sets for a deployment, and the ones that are easy to miss:
+
+- `PRIMER_HOST`, the bind address. The default is loopback on purpose, because the first registration mints an admin, so a reachable bind must be deliberate. Set `0.0.0.0` for a container or a reverse proxy on another host.
+- `PRIMER_PUBLIC_URL`, when the instance is reachable at a URL the request does not derive.
+- `PRIMER_AUTH__SESSION_SECRET` (or the flat alias `PRIMER_SESSION_SECRET`), the cookie session secret. Unset, the auth layer generates one and stores it in the system state. Rotation is the operator's to do.
+- `PRIMER_ENCRYPTION_KEY`, the key that seals the values Primer stores encrypted (the MCP OAuth tokens and client secrets). At least 16 characters, and the same value on every server process, the API and each worker, so a value one process sealed opens in another. Unset, a key derived from the session secret is used and a warning is logged at start.
+- `PRIMER_LOG_LEVEL` and `PRIMER_LOG_JSON` for structured logs.
+
+Observability is on by default (OTel traces and Prometheus metrics). `GET /metrics` needs a signed-in admin, a session cookie or an admin's API token as a bearer, which is what a Prometheus `authorization` block sends, unless `metrics_public` is true, a flag to set only where the network already protects the port.
+
+## The Docker image
+
+The image's entrypoint renders `/app/config.yaml` from the environment on every start. When a Postgres host is given (`PRIMER_DB_HOST` or `PRIMER_DB__CONFIG__HOSTNAME`), it renders the Postgres configuration, the pgvector store and the Postgres scheduler. Without it, it renders the standalone configuration, embedded SQLite at `/app/data/data.sqlite` and the in-memory scheduler, so the image also runs with no external services. `PRIMER_WORKER_CONCURRENCY` defaults to 4 in the image, and the `HEALTHCHECK` fetches `/v1/health` every 10 seconds, exiting 0 only when the scheduler is alive and not degraded.
+
+## Where to go next
+
+[Deploy with Docker Compose or Kubernetes](/docs/production/deploy/) is the next step once the pieces are named. [Users, access and secrets](/docs/production/access-and-secrets/) follows for a deployment more than one person uses, and [Upgrading](/docs/production/upgrading/) says what a new version does at boot.
