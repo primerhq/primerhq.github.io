@@ -39,7 +39,7 @@ Set an `hmac_secret` on the trigger and every inbound call must carry the `X-Pri
 
 ## What can a session wait on
 
-`system__wait_for_event` parks the turn until a platform event matching the filter arrives, and the matching event is the tool result. While parked the session holds no lease and uses no compute, and any worker can resume it. The session reads its agent again at the resume, so a prompt or tool change made while it waited applies.
+`system__wait_for_event` parks the turn until a platform event matching the filter arrives, and the matching event is the tool result. While parked the session holds no lease and uses no compute, and any worker can resume it. A session whose binding was never switched reads its agent again at the resume, so a prompt or tool change made while it waited applies, and a session whose binding was switched keeps the frozen agent snapshot from the switch.
 
 ```json
 {"tool": "system__wait_for_event", "arguments": {"event_types": ["trigger.fired"], "fields": [{"path": "entity_id", "op": "eq", "value": "<trigger id>"}], "timeout_seconds": 1800}}

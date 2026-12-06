@@ -16,7 +16,7 @@ Four mechanisms keep a person in the loop. `system__ask_user` asks a question an
 - `response_schema` is an optional JSON Schema the answer must satisfy. The server checks the answer when it arrives and shows a violation to the operator with the turn still parked. It is mutually exclusive with `choices`, and a call carrying both is refused before it parks.
 - `timeout_seconds` is an optional per-call limit. Omitted, the park falls back to the global yield cap, 60 minutes by default.
 
-The result is `{response: ...}` on an answer. With `choices`, `response` is `{choices: [...], other: ...}`, the picked labels in the order you listed them plus the operator's own text when they wrote one. A timeout is `{timed_out: true, elapsed_seconds: ...}`, and a cancel is `{cancelled: true, cancel_reason: ..., elapsed_seconds: ...}`.
+The result is `{response: ...}` on an answer. With `choices`, `response` is `{choices: [...], other: ...}`, the picked labels in the order the operator typed them, each counted once, plus the operator's own text when they wrote one. A timeout is `{timed_out: true, elapsed_seconds: ...}`, and a cancel is `{cancelled: true, cancel_reason: ..., elapsed_seconds: ...}`.
 
 ```json
 {"tool": "system__ask_user", "arguments": {"prompt": "Proceed with the deploy to production?"}}
@@ -34,7 +34,7 @@ An approval policy gates one concrete tool, named by `toolset_id` and `tool_name
 
 A gated call parks the turn under the tool name `_approval`. Approve runs the tool, and its result is the agent's next answer. Reject, timeout or cancel end the gate as a rejection, and the agent reads a rejection result that carries the reason. A timeout is a rejection, never a silent success, and a message to the parked session does not decide the gate; it waits behind the open turn.
 
-The decision comes from the console Inbox, or from a reply in the bound channel when the gate has no approver restriction. `approvers` narrows who may decide, one of `anyone` (the default), `roles` or `users`, and an admin is admitted whatever the kind. A fresh install ships `required` gates for the platform's own writes, and the policy writes are themselves gated (seeded disabled), so a model cannot remove the gate that protects a write without a person deciding it. One row per tool, and a second row for the same tool is refused.
+The decision comes from the console Inbox, or from a reply in the bound channel when the gate has no approver restriction. `approvers` narrows who may decide, one of `anyone` (the default), `roles` or `users`, and an admin is admitted whatever the kind. A fresh install creates the gate rows, `required` for the platform's writes and a policy for a few, and ships every one disabled, so nothing is gated until an operator turns a row on. The policy writes are themselves gated the same way, so with their gate on, a model cannot remove the gate that protects a write without a person deciding it. One row per tool, and a second row for the same tool is refused.
 
 Create the policy as an admin, then decide the card in the console Inbox when the tool is next called:
 

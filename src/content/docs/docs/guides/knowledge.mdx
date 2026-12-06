@@ -9,7 +9,7 @@ A collection is a named tree of documents, and it is where an agent's knowledge 
 
 ## What is a collection
 
-A collection row carries an `id` (the server assigns `collection-<hex>` when you omit one; a sent id matches `[a-z0-9._-]+` and is immutable), a `description` (free text, and the text a search for the collection matches), an optional `search` block, and a `system` flag for platform-owned collections. A collection is grep-only until its `search` block is set.
+A collection row carries an `id` (the server assigns `collection-<hex>` when you omit one; a sent id matches `[a-z0-9._-]+` and is immutable), a `description` (free text), an optional `search` block, and a `system` flag for platform-owned collections. A collection is grep-only until its `search` block is set.
 
 The `search` block names the `embedder` (provider and model), the `vector_store_provider_id`, an optional `cross_encoder` that reranks the vector hits, and the `chunking` (`max_chars` and `overlap`). Its `state` moves from `indexing` to `ready`, or stays `error` with the partial index intact, and it is owned by the platform, never set by a client. Access follows the collection. `read` reads, greps and searches the documents, `full` writes and deletes them, and `owner` deletes the collection and turns search on or off.
 
