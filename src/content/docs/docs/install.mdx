@@ -1,17 +1,17 @@
 ---
 title: "Install Primer: Docker, pipx or source"
-description: "Run Primer from the Docker image, with pipx and its extras, or from source with uv: the single-process server, first-run setup and the health check."
+description: "Run Primer from the Docker image, with pipx and its extras, or from source with uv. One process serves the API and worker, and a health check proves it is up."
 ---
 
-Primer runs as one process by default: the HTTP API with the worker pool inside it, on an embedded SQLite store, or on Postgres when you configure it. This page gives the three install paths, the first-run steps the console walks you through, and the health check that proves the server is up.
+Primer runs as one process by default, the HTTP API with the worker pool inside it, on an embedded SQLite store or on Postgres when you configure it. The three install paths are Docker, pipx and from source, and a fresh server serves the console at `http://127.0.0.1:8000/console/` with the API under `/v1/` on the same port.
 
 ## With Docker
 
 ```
-docker run -d --name primer -p 8000:8000 ghcr.io/primerhq/primer:latest
+docker run -d --name primer -p 8000:8000 -v primer-data:/app/data ghcr.io/primerhq/primer:latest
 ```
 
-The image starts the API and the in-process worker on port 8000 and keeps running until you remove the container. Its health check polls `/v1/health` and reports the container healthy once the scheduler is alive and not degraded, so `docker ps` shows the true state of the server.
+The image starts the API and the in-process worker on port 8000 and keeps running until you remove the container. Its `HEALTHCHECK` fetches `/v1/health` every 10 seconds and exits 0 only when the scheduler object has `alive: true` and `degraded: false`. The named volume mounted at `/app/data` is where the image keeps its data, and in standalone mode the embedded SQLite file is `/app/data/data.sqlite`, so the database and the work inside it survive container restarts.
 
 ## With pipx
 
@@ -19,7 +19,7 @@ The image starts the API and the in-process worker on port 8000 and keeps runnin
 pipx install primer-ai
 ```
 
-The install is batteries-included for the core paths. Extras add the optional backends:
+The bare install is the lean core. Extras add the optional backends, and `full` is the batteries-included install. The extras are:
 
 | Extra | Adds |
 | --- | --- |
@@ -31,7 +31,7 @@ The install is batteries-included for the core paths. Extras add the optional ba
 | `s3` | S3 and S3-compatible (MinIO) artifact storage |
 | `full` | All of the above |
 
-Everything in one line: `pipx install "primer-ai[full]"`. Then start the server with `primer api`.
+Everything in one line is `pipx install "primer-ai[full]"`. Then start the server with `primer api`.
 
 ## From source
 
@@ -44,14 +44,14 @@ uv sync --all-extras
 uv run primer api
 ```
 
-`primer api` serves the API and, by default, the in-process worker pool as a single process. With no config file, the built-in defaults apply: embedded SQLite under `~/.primer/db`, bound to `127.0.0.1:8000`. A YAML file is optional: `primer api --config path.yaml`, or `~/.primer/config.yaml`, which is picked up automatically when it exists. To run the worker in its own process instead, pass `--no-worker` to `primer api` and start `primer worker` separately.
+`primer api` serves the API and, by default, the in-process worker pool as a single process. With no config file, the built-in defaults apply, with embedded SQLite under `~/.primer/db`, bound to `127.0.0.1:8000`. A YAML config file is optional, loaded with `primer api --config path.yaml`, and `~/.primer/config.yaml` is picked up automatically when it exists. To run the worker in its own process instead, pass `--no-worker` to `primer api` and start `primer worker` separately.
 
 ## First run
 
 Open the console at `http://127.0.0.1:8000/console/` (the API sits under `/v1/` on the same port). A fresh server walks you through three steps:
 
-1. **Register the first user.** The console opens on the registration screen: a username and a password. The first user to register becomes the admin of the install.
-2. **Connect a model.** The setup wizard creates an LLM provider and a model profile. API-key providers work out of the box: OpenAI-compatible endpoints, Anthropic, Gemini and OpenRouter. Local runtimes such as Ollama or LM Studio work over their OpenAI-compatible endpoint. Subscription logins such as Claude Code need a CLI logged in on the host, and the models guide covers them.
+1. **Register the first user.** The console opens on the registration screen, asking for a username and a password. The first user to register becomes the admin of the install.
+2. **Connect a model.** The setup wizard creates an LLM provider and a model profile. API-key providers work out of the box, including OpenAI-compatible endpoints, Anthropic, Gemini and OpenRouter. Local runtimes such as Ollama or LM Studio work over their OpenAI-compatible endpoint. Subscription logins such as Claude Code need a CLI logged in on the host, and the models guide covers them.
 3. **The default agents appear.** Once the provider and profile exist, the wizard seeds the default agents (primer and builder), and `GET /v1/auth/status` reports `setup_complete: true`.
 
 ## Health check
@@ -60,12 +60,12 @@ Open the console at `http://127.0.0.1:8000/console/` (the API sits under `/v1/` 
 curl http://127.0.0.1:8000/v1/health
 ```
 
-A live server answers 200 with `status: ok`. The `scheduler` object reports `alive` and `degraded`: `alive: true` with `degraded: false` is the healthy state. The `worker_pool` object reports the pool's capacity and how many turns it has in flight.
+A live server answers 200 with `status: ok`. The `scheduler` object reports `alive` and `degraded`, and the healthy state is `alive: true` with `degraded: false`. The `worker_pool` object reports the pool's capacity and how many turns it has in flight.
 
 ## Where the console is
 
-The console is the web UI at `http://127.0.0.1:8000/console/`, served by the same process as the API. It is where you register, connect models, watch sessions and approve work. For a deployment that must accept connections from other hosts, bind the API deliberately: set `PRIMER_HOST=0.0.0.0`, because the loopback default means a reachable bind is a choice you make, not a default.
+The console is the web UI at `http://127.0.0.1:8000/console/`, served by the same process as the API. It is where you register, connect models, watch sessions and approve work. For a deployment that must accept connections from other hosts, bind the API deliberately, with `PRIMER_HOST=0.0.0.0`, because the loopback default means a reachable bind is a choice you make, not a default.
 
 ## Where to go next
 
-The [What is Primer](/docs/) page explains the model: sessions, triggers, workspaces and the rest. The quickstart page walks your first long-running task end to end.
+The [What is Primer](/docs/) page explains the model, sessions, triggers, workspaces and the rest. The quickstart page walks your first long-running task end to end.
