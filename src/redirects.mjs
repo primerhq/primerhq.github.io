@@ -1,11 +1,11 @@
 // The old-URL redirect map (docs revamp Task S2, consumed by astro.config.mjs).
 //
 // One entry per old path in scripts/old-urls.txt that is not served by a built page, mapping the
-// old path to the nearest new page. Astro serves each entry as a real redirect page at build time
-// (301 in production). Two old paths are not entries. "/docs/reference/cli/" survives as a built
-// page (the CLI reference kept its path). The root is served by the 1.0 homepage (Task S7), which
-// lands after this branch, so check-redirects counts it as an existing page and the old root URL
-// needs no redirect.
+// old path to the nearest new page. Astro emits each entry as a meta-refresh page at build time,
+// which a static host such as GitHub Pages serves with status 200 (an instant meta-refresh with a
+// canonical link, which search engines treat as a permanent move). Two old paths are not entries.
+// "/docs/reference/cli/" survives as a built page (the CLI reference kept its path). The root is
+// served by the 1.0 homepage (Task S7), a built page, so the old root URL needs no redirect.
 //
 // Nearest new page, per group: the channels and workspaces sections go to their guides; the
 // embedding section goes to the knowledge guide (it covers collections, documents and the search
