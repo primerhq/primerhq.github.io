@@ -1,0 +1,35 @@
+---
+title: "MCP: connect external tools and expose Primer"
+description: "Register an external MCP server as a toolset so agents can call its tools, and expose Primer's own tools to your clients at the /v1/mcp endpoint."
+sidebar:
+  order: 12
+---
+
+Primer speaks MCP in both directions. Register an external MCP server as a toolset and its tools become callable by the agents you grant them, and run Primer as a server at `POST /v1/mcp/` so your own MCP clients can discover and call Primer's tools.
+
+## How do I connect an external MCP server
+
+A toolset row with `provider: "mcp"` stores one server's connection, and the `transport` picks the wire the inner `config` must match. `http` (streamable HTTP) or `sse` takes a `url`, optional `headers` and an optional `oauth` block, and `stdio` takes the `command` argv and an optional `env`, with Primer starting it as a fresh process for every listing and every call, so it needs an admin.
+
+Create the row, then check that the server answers before you grant its tools. The create does not probe the server, so a wrong URL still stores.
+
+```
+{"tool": "system__create_toolset", "arguments": {"entity": {"id": "docs-mcp", "provider": "mcp", "config": {"transport": "http", "config": {"url": "https://docs.example.com/mcp", "headers": {"X-Api-Key": "REPLACE"}}}}}}
+{"tool": "system__list_toolset_tools", "arguments": {"toolset_id": "docs-mcp"}}
+```
+
+The authentication is one of three, no auth at all, a stored header or bearer token, or an OAuth sign-in the console flow completes. `system__get_toolset_auth_status` answers the sign-in's mode, state and expiry, never a token, and on a fresh install a `stdio` or Python body parks for an admin's approval. Grant the tools to an agent or call them through `system__call_tool`, and a server that is down, needs a sign-in or does not list within 60 seconds is left out of that turn, with the system message saying why.
+
+## How do I expose Primer as an MCP server
+
+The endpoint is a stateful Streamable HTTP server. `initialize` answers with an `Mcp-Session-Id` header, and the follow-up requests carry it back. It advertises exactly three tools, and the caller's catalogue comes from them, not from `tools/list`, so the hundreds of target schemas stay out of model context until a client asks.
+
+- `list_tools` pages the caller-authorized catalogue with deterministic filters.
+- `find_tools` searches it by words, with semantic ranking where the index allows.
+- `call_tool` calls one discovered scoped id with its arguments, rechecked live at call time.
+
+A cookie session acts as its signed-in user, and a bearer token needs the `mcp` scope. The exposure row controls who reaches what, `rbac` (every authorized tool discoverable) or `allowlist` (only the saved set), and the console's MCP server endpoint page switches it, saves the allowlist and mints the token. What a client is hidden is not announced, an empty result never reveals the ids it withheld, and user-created MCP and Python toolsets are never re-exported through the endpoint.
+
+## Where to go next
+
+The [models guide](/docs/guides/models/) covers the providers those tools run on, the [channels guide](/docs/guides/channels/) the rooms that start work through them, and [Core concepts](/docs/concepts/) the short version of toolsets and grants.
