@@ -782,7 +782,7 @@ List ChannelProvider rows (the credential sets of the configured messaging platf
 
 ## `system__list_channels`
 
-List Channel rows (the rooms and chats of the configured messaging platforms) as a page.
+List Channel rows (the rooms and conversations of the configured messaging platforms) as a page.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
