@@ -5,7 +5,7 @@ import { docsSchema } from "@astrojs/starlight/schema";
 // The docs collection: every docs page lives under src/content/docs/docs/ and serves under
 // /docs/ (the content root is src/content/docs, so the slugs start with "docs/").
 const docs = defineCollection({
-  loader: glob({ pattern: "**/*.mdx", base: "./src/content/docs" }),
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/docs" }),
   schema: docsSchema(),
 });
 
