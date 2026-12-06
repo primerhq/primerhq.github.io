@@ -9,7 +9,7 @@ sidebar:
 
 Change Password
 
-Change the authenticated user's password.  Verifies ``current_password`` against the stored hash, rehashes ``new_password``, and clears ``must_change_password`` so the forced- rotation gate stops firing. A wrong current password (or an SSO-only account whose ``password_hash`` is ``None``, via the verify_password guard) is rejected with 401 ``invalid_credentials``.  A successful change ends every session of the account (SEC-05): the session epoch is incremented, so cookies minted before the change, including any stolen copy, stop working, and the caller is handed a fresh cookie of the new epoch so it stays signed in.
+Change the authenticated user's password. Verifies ``current_password`` against the stored hash, rehashes ``new_password``, and clears ``must_change_password`` so the forced- rotation gate stops firing. A wrong current password (or an SSO-only account whose ``password_hash`` is ``None``, via the verify_password guard) is rejected with 401 ``invalid_credentials``. A successful change ends every session of the account: the session epoch is incremented, so cookies minted before the change, including any stolen copy, stop working, and the caller is handed a fresh cookie of the new epoch so it stays signed in.
 
 **Request body**
 
@@ -24,7 +24,7 @@ Change the authenticated user's password.  Verifies ``current_password`` against
 
 Login
 
-Verify password, set session cookie.  Throttled per (username, client address) with an exponential backoff (``primer.auth.throttle``): an attempt made during the backoff is refused with 429 and a ``Retry-After`` header before the account is looked up, so the refusal is the same for a real and an invented username, and a correct password is refused too. The attempt is counted when it starts, because the password check below is slow and awaited.
+Verify password, set session cookie. Throttled per (username, client address) with an exponential backoff (``primer.auth.throttle``): an attempt made during the backoff is refused with 429 and a ``Retry-After`` header before the account is looked up, so the refusal is the same for a real and an invented username, and a correct password is refused too. The attempt is counted when it starts, because the password check below is slow and awaited.
 
 **Request body**
 
@@ -43,7 +43,7 @@ Verify password, set session cookie.  Throttled per (username, client address) w
 
 Logout
 
-Clear this browser's session cookie. Idempotent.  Ends only the caller's own session (SEC-05, declared rule): the user's other sessions, and any copy of this cookie taken before, stay valid until they expire. ``POST /v1/auth/logout-all`` ends all of them.
+Clear this browser's session cookie. Idempotent. Ends only the caller's own session (declared rule): the user's other sessions, and any copy of this cookie taken before, stay valid until they expire. ``POST /v1/auth/logout-all`` ends all of them.
 
 **Responses**
 
@@ -53,7 +53,7 @@ Clear this browser's session cookie. Idempotent.  Ends only the caller's own ses
 
 Logout All
 
-Sign out everywhere: end every session cookie of the caller's account.  Increments ``User.session_epoch``, so every cookie minted before (this one, other browsers', any stolen copy) is rejected from the next request on, and clears this browser's cookie. API tokens are not sessions and are unaffected; revoke them separately.
+Sign out everywhere: end every session cookie of the caller's account. Increments ``User.session_epoch``, so every cookie minted before (this one, other browsers', any stolen copy) is rejected from the next request on, and clears this browser's cookie. API tokens are not sessions and are unaffected; revoke them separately.
 
 **Responses**
 
@@ -92,7 +92,7 @@ The CALLER's own linked identities - never another user's.
 
 Unlink Sso Identity
 
-Unlink one of the CALLER's own identities.  Owner-scoped by ``request.state.user.id``: an identity id that doesn't exist, or that exists but belongs to a DIFFERENT user, gets the SAME masked 404 - this endpoint must never let a caller probe for the existence of another user's identity rows.
+Unlink one of the CALLER's own identities. Owner-scoped by ``request.state.user.id``: an identity id that doesn't exist, or that exists but belongs to a DIFFERENT user, gets the SAME masked 404 - this endpoint must never let a caller probe for the existence of another user's identity rows.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -132,7 +132,7 @@ Sso Callback
 
 Sso Link
 
-Authenticated equivalent of ``/login`` - links a provider identity.  A POST that answers ``{"url": <IdP authorize URL>}`` with the state cookie set; the console follows the URL. A GET used to start the link, so a page the user merely visited could make their browser begin one (GS-39).  ``require_user`` runs at include-router time (see ``_app_routes.py``), so by the time this handler executes ``request.state.user`` is always a non-restricted, authenticated :class:`User` - reading it here is just a typed accessor, not a defensive re-check. The user id is stamped into the SIGNED state, never trusted from the URL/query.
+Authenticated equivalent of ``/login`` - links a provider identity. A POST that answers ``{"url": <IdP authorize URL>}`` with the state cookie set; the console follows the URL. A GET used to start the link, so a page the user merely visited could make their browser begin one. ``require_user`` runs at include-router time (see ``_app_routes.py``), so by the time this handler executes ``request.state.user`` is always a non-restricted, authenticated `User` - reading it here is just a typed accessor, not a defensive re-check. The user id is stamped into the SIGNED state, never trusted from the URL/query.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|

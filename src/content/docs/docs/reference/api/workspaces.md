@@ -59,7 +59,7 @@ Find Workspaces with predicate
 
 Destroy Workspace
 
-Destroy the workspace and everything in it. The default workspace (prime) is refused: 403 ``reserved_workspace``.  The caller must own the workspace (P2 Task 2, replacing the old session-rank scan): a stranger answers the missing-row text, a non-owner a 403, and nothing is torn down while the gate refuses.
+Destroy the workspace and everything in it. The default workspace (prime) is refused: 403 ``reserved_workspace``. The caller must own the workspace (replacing the old session-rank scan): a stranger answers the missing-row text, a non-owner a 403, and nothing is torn down while the gate refuses.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -92,7 +92,7 @@ Get Workspace by id
 
 Rename a Workspace (set its human-readable label)
 
-Update only the workspace's human-readable name.  Workspaces have no general update route (their contents are mutated through the files / sessions sub-APIs, not by re-PUTing the row). This focused PATCH lets operators label an existing workspace. An empty or null name clears the label.
+Update only the workspace's human-readable name. Workspaces have no general update route (their contents are mutated through the files / sessions sub-APIs, not by re-PUTing the row). This focused PATCH lets operators label an existing workspace. An empty or null name clears the label.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -113,7 +113,7 @@ Update only the workspace's human-readable name.  Workspaces have no general upd
 
 Run a short read-only diagnostic command on a workspace
 
-Run a whitelisted program against the workspace and return stdout/stderr/exit_code. Used by the UI for a hello-world reachability smoke. The command is parsed into an argv list and run WITHOUT a shell: the program must be on the allowlist and no argument may carry shell syntax (400 otherwise). Before 01a117fd (A-06) only the first token was checked and the whole string then ran through a shell.
+Run a whitelisted program against the workspace and return stdout/stderr/exit_code. Used by the UI for a hello-world reachability smoke. The command is parsed into an argv list and run WITHOUT a shell: the program must be on the allowlist and no argument may carry shell syntax (400 otherwise).
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -135,7 +135,7 @@ Run a whitelisted program against the workspace and return stdout/stderr/exit_co
 
 Set the workspace's lifecycle-event streaming config
 
-Opt a workspace in or out of platform event streaming.  When enabled, the WorkspaceEventBridge holds one runtime stream for this workspace and emits workspace.file_changed / exec_started / exec_exited onto the event log. ``config: null`` switches it off.
+Opt a workspace in or out of platform event streaming. When enabled, the WorkspaceEventBridge holds one runtime stream for this workspace and emits workspace.file_changed / exec_started / exec_exited onto the event log. ``config: null`` switches it off.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -156,7 +156,7 @@ Opt a workspace in or out of platform event streaming.  When enabled, the Worksp
 
 Clear the reply binding for a Workspace
 
-Detach the reply binding from this workspace.  After this call, session gates on this workspace are no longer forwarded to any channel. No-ops silently if the binding was already cleared.
+Detach the reply binding from this workspace. After this call, session gates on this workspace are no longer forwarded to any channel. No-ops silently if the binding was already cleared.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -173,7 +173,7 @@ Detach the reply binding from this workspace.  After this call, session gates on
 
 Set the reply binding for a Workspace
 
-Attach a Channel reply binding to this workspace.  After this call, session gates (ask_user / tool_approval) on this workspace forward to the bound channel. Validates that the channel exists and that the workspace is not in a terminating phase.
+Attach a Channel reply binding to this workspace. After this call, session gates (ask_user / tool_approval) on this workspace forward to the bound channel. Validates that the channel exists and that the workspace is not in a terminating phase.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -195,7 +195,7 @@ Attach a Channel reply binding to this workspace.  After this call, session gate
 
 Grant or revoke non-admin access to the workspace's integrated terminal
 
-Toggle the per-workspace ``terminal_user_access`` flag. Owner or admin (403 ``forbidden`` otherwise).  The integrated terminal (``WS /workspaces/{id}/terminal``) is admin-only by default; setting ``enabled: true`` here admits callers holding at least the ``user`` role too (``restricted`` accounts never get a shell regardless of this toggle).
+Toggle the per-workspace ``terminal_user_access`` flag. Owner or admin (403 ``forbidden`` otherwise). The integrated terminal (``WS /workspaces/{id}/terminal``) is admin-only by default; setting ``enabled: true`` here admits callers holding at least the ``user`` role too (``restricted`` accounts never get a shell regardless of this toggle).
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|

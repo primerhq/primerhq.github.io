@@ -19,7 +19,7 @@ Return the singleton row, lazily creating it on first call.
 
 Update Exposure Endpoint
 
-Mutate the singleton row.  Unknown scoped ids raise 422 ``tool_unknown``; ids blocked by the safety floor raise 422 ``tool_not_exposable`` carrying the denial reason so the UI can render a meaningful error toast.
+Mutate the singleton row. Unknown scoped ids raise 422 ``tool_unknown``; ids blocked by the safety floor raise 422 ``tool_not_exposable`` carrying the denial reason so the UI can render a meaningful error toast.
 
 **Request body**
 
@@ -34,7 +34,7 @@ Mutate the singleton row.  Unknown scoped ids raise 422 ``tool_unknown``; ids bl
 
 Available Tools Endpoint
 
-Enumerate every catalogue tool with exposability + allowlist flags.  Powers the operator console table - each row carries the scoped id, owning toolset, free-form description, the :func:`is_exposable` verdict (with denial reason when blocked), and whether the tool is in the live allowlist. Broken toolset providers are logged + skipped by the service layer so a single failing enumerator never blanks the picker.
+Enumerate every catalogue tool with exposability + allowlist flags. Powers the operator console table - each row carries the scoped id, owning toolset, free-form description, the `is_exposable` verdict (with denial reason when blocked), and whether the tool is in the live allowlist. Broken toolset providers are logged + skipped by the service layer so a single failing enumerator never blanks the picker.
 
 **Responses**
 

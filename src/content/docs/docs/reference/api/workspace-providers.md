@@ -43,7 +43,7 @@ Create WorkspaceProvider
 
 List workspace providers by id, kind and label (any signed-in user)
 
-The workspace providers the caller may use (a use grant, or public; an admin all of them) as ``{id, kind, label, default_image}``, sorted by id.  ``kind`` is ``local``, ``container`` or ``kubernetes``. ``label`` is what a person calls it (``Local``, ``Docker``, ``Podman``, ``containerd`` or ``Kubernetes``). ``default_image`` is the image a container provider runs when a template names none, and ``null`` for the other kinds. The provider's configuration is never part of the answer.
+The workspace providers the caller may use (a use grant, or public; an admin all of them) as ``{id, kind, label, default_image}``, sorted by id. ``kind`` is ``local``, ``container`` or ``kubernetes``. ``label`` is what a person calls it (``Local``, ``Docker``, ``Podman``, ``containerd`` or ``Kubernetes``). ``default_image`` is the image a container provider runs when a template names none, and ``null`` for the other kinds. The provider's configuration is never part of the answer.
 
 **Responses**
 

@@ -45,13 +45,13 @@ Post Session Tool Approval Respond
 
 List Tool Approval Records
 
-List resolved approval decisions, newest first.  ``status`` filters by decision (``all`` = no filter). ``session_id`` optionally scopes to one session; ``gate_event_key`` optionally narrows to one gate. Ordered by ``decided_at`` descending so the most recent decisions lead, mirroring the records view's default sort.
+List resolved approval decisions, newest first. ``status`` filters by decision (``all`` = no filter). ``session_id`` optionally scopes to one session; ``gate_event_key`` optionally narrows to one gate. Ordered by ``decided_at`` descending so the most recent decisions lead, mirroring the records view's default sort.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
 | `status` | query | no | one of `all`, `approved`, `rejected`, `timeout`, `cancelled` | - |
 | `session_id` | query | no | `string` | Scope to one session's resolved decisions - the session detail transcript's resolved-card renderer needs exactly this session's history, not a page of the whole instance's records to filter client-side. |
-| `gate_event_key` | query | no | `string` | Look up the record for one specific gate, by the key it is STORED under: ``<event_key>@<gate_id>`` (the gate's own event key, the one its pending entry waits on, plus the gate's id) for a park that had a gate id, the bare event key for a park from before gates had ids. The stored value is matched exactly, so a bare event key does not find a gated record; the gate id is the ``gate_id`` the pending response served. 01a068da: the field carries a unique index, so this narrows to at most one record - useful for a caller that has the key in hand (e.g. confirming a just-submitted decision landed) and does not want to page through session_id history to find it. |
+| `gate_event_key` | query | no | `string` | Look up the record for one specific gate, by the key it is STORED under: ``<event_key>@<gate_id>`` (the gate's own event key, the one its pending entry waits on, plus the gate's id) for a park that had a gate id, the bare event key for a park from before gates had ids. The stored value is matched exactly, so a bare event key does not find a gated record; the gate id is the ``gate_id`` the pending response served. The field carries a unique index, so this narrows to at most one record - useful for a caller that has the key in hand (e.g. confirming a just-submitted decision landed) and does not want to page through session_id history to find it. |
 | `offset` | query | no | `integer` | - |
 | `length` | query | no | `integer` | - |
 

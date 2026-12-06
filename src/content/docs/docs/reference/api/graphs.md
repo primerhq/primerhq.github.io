@@ -144,7 +144,7 @@ Change who Graph is shared with (owners only)
 
 Per-node runtime status snapshot for a graph run
 
-Project the persisted per-node ``NodeRuntimeState`` for a run, joined with the graph definition so every node id carries its ``kind``. Nodes that have not run yet (absent from the persisted state map) surface as ``pending``.  A fan-out target (broadcast/map) runs as N instances keyed ``"{base}[{i}]"`` in the state map (``_FanoutInstance.synthesized_id``), not under its bare graph-definition id - each live instance is surfaced as its own row (``node_id="worker[0]"`` etc.), grouped under the base node's declared ``kind``, rather than one row per graph-definition node that a bare-id lookup would never match (the lookup always missed, so every fan-out node showed "pending" forever regardless of its real status - 01a05935 item 1).  Resolution mirrors the graph turn-log routes: 1. ``run_id`` is a WorkspaceSession bound to a graph -> read    ``<state_path>/graphs/<run_id>/state.json`` via the workspace. 2. ``run_id`` is a GraphThread -> read ``thread.node_states``. 3. Neither -> 404.
+Project the persisted per-node ``NodeRuntimeState`` for a run, joined with the graph definition so every node id carries its ``kind``. Nodes that have not run yet (absent from the persisted state map) surface as ``pending``. A fan-out target (broadcast/map) runs as N instances keyed ``"{base}[{i}]"`` in the state map (``_FanoutInstance.synthesized_id``), not under its bare graph-definition id - each live instance is surfaced as its own row (``node_id="worker[0]"`` etc.), grouped under the base node's declared ``kind``, rather than one row per graph-definition node that a bare-id lookup would never match (the lookup always missed, so every fan-out node showed "pending" forever regardless of its real status). Resolution mirrors the graph turn-log routes: 1. ``run_id`` is a WorkspaceSession bound to a graph -> read ``<state_path>/graphs/<run_id>/state.json`` via the workspace. 2. ``run_id`` is a GraphThread -> read ``thread.node_states``. 3. Neither -> 404.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -184,7 +184,7 @@ Same dispatch as the graph-level route but scoped to a single node. For workspac
 
 Read graph-level turn log (superstep events)
 
-Read the per-run graph-level turn log.  Resolution order: 1. ``run_id`` matches a WorkspaceSession bound to a graph → read    ``<state_path>/graphs/<run_id>/turns.jsonl`` via the workspace. 2. ``run_id`` matches a GraphThread → query TurnLogRecord storage    for ``run_id == run_id`` AND ``node_id IS NULL``. 3. Neither → 404.
+Read the per-run graph-level turn log. Resolution order: 1. ``run_id`` matches a WorkspaceSession bound to a graph → read ``<state_path>/graphs/<run_id>/turns.jsonl`` via the workspace. 2. ``run_id`` matches a GraphThread → query TurnLogRecord storage for ``run_id == run_id`` AND ``node_id IS NULL``. 3. Neither → 404.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|

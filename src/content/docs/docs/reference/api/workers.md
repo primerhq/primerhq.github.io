@@ -18,7 +18,7 @@ List registered workers
 
 Remove every dead worker from the registry
 
-Bulk-remove all workers currently in the ``dead`` state.  Dead workers are rows the scheduler reaped after they stopped heart-beating; they never come back on their own, so this frees the registry of accumulated tombstones. Returns the number removed. Active/draining workers are never touched.
+Bulk-remove all workers currently in the ``dead`` state. Dead workers are rows the scheduler reaped after they stopped heart-beating; they never come back on their own, so this frees the registry of accumulated tombstones. Returns the number removed. Active/draining workers are never touched.
 
 **Responses**
 
@@ -30,7 +30,7 @@ Bulk-remove all workers currently in the ``dead`` state.  Dead workers are rows 
 
 Per-lane task counters read from the in-process instruments
 
-Aggregate ``worker_tasks_total`` + ``worker_task_duration_seconds``.  The workers page needs numbers, not Prometheus exposition text: the text format is a scrape target, not a UI API (12-s7-design.md section 6). Values are this process's own instruments, so a multi-process deployment reports per-process figures, exactly like /v1/health's worker_pool block.
+Aggregate ``worker_tasks_total`` + ``worker_task_duration_seconds``. The workers page needs numbers, not Prometheus exposition text: the text format is a scrape target, not a UI API. Values are this process's own instruments, so a multi-process deployment reports per-process figures, exactly like /v1/health's worker_pool block.
 
 **Responses**
 
@@ -41,7 +41,7 @@ Aggregate ``worker_tasks_total`` + ``worker_task_duration_seconds``.  The worker
 
 Remove a single dead worker from the registry
 
-Deregister one worker: only if it is ``dead``.  Refuses (409) to remove an ``active`` or ``draining`` worker: those are still (or soon to be) doing work and their rows are managed by the heartbeat/drain lifecycle. Unknown ids are 404.  The removal keeps this process's registration of the worker: a worker that is in fact still running here (its row was only marked dead by a peer's boot sweep) is re-registered by its next heartbeat, so the row reappears within one heartbeat interval. The registration is forgotten only by the worker pool's own deregistration on shutdown.
+Deregister one worker: only if it is ``dead``. Refuses (409) to remove an ``active`` or ``draining`` worker: those are still (or soon to be) doing work and their rows are managed by the heartbeat/drain lifecycle. Unknown ids are 404. The removal keeps this process's registration of the worker: a worker that is in fact still running here (its row was only marked dead by a peer's boot sweep) is re-registered by its next heartbeat, so the row reappears within one heartbeat interval. The registration is forgotten only by the worker pool's own deregistration on shutdown.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|

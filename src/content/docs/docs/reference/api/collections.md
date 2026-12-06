@@ -162,7 +162,7 @@ Move a document (and its subtree) to a new parent and/or slug
 
 Delete a document by path
 
-Delete the entity + body at ``(collection_id, path)`` atomically.  Raises 404 (via NotFoundError) when no document lives at that path.
+Delete the entity + body at ``(collection_id, path)`` atomically. Raises 404 (via NotFoundError) when no document lives at that path.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -181,7 +181,7 @@ Delete the entity + body at ``(collection_id, path)`` atomically.  Raises 404 (v
 
 Read one document by path, or list documents under a prefix
 
-Path-addressed read + list, reconciled onto one GET.  * ``?path=<p>`` set -> return the single document at that path as   ``{"document": {...}, "content": "..."}`` (404 if missing). With   ``offset``/``limit``/``pattern`` the content is the line window (and   only its matching lines, when a pattern is set) and the answer adds   ``total_lines``, ``start_line``, ``end_line``, ``truncated`` and,   with a pattern, ``matches``; with none set it is the whole body, as   before. * no ``path`` -> list entries under the optional ``?prefix=`` as   ``{"documents": [{path, document_id, size}, ...], "next_after_path":   <cursor or null>}``, NO bodies, in path order. One page holds at most   1000 entries (``limit`` outside 1..1000 is a 400); ``next_after_path``   is the page's last path, null on the last page, and is passed back as   ``?after_path=`` for the next page, so a caller never silently loses   rows. The listing is sourced from the content store, which is   authoritative for ``(collection_id, path)`` resolution.
+Path-addressed read + list, reconciled onto one GET. * ``?path=<p>`` set -> return the single document at that path as ``{"document": {...}, "content": "..."}`` (404 if missing). With ``offset``/``limit``/``pattern`` the content is the line window (and only its matching lines, when a pattern is set) and the answer adds ``total_lines``, ``start_line``, ``end_line``, ``truncated`` and, with a pattern, ``matches``; with none set it is the whole body, as before. * no ``path`` -> list entries under the optional ``?prefix=`` as ``{"documents": [{path, document_id, size}, ...], "next_after_path": <cursor or null>}``, NO bodies, in path order. One page holds at most 1000 entries (``limit`` outside 1..1000 is a 400); ``next_after_path`` is the page's last path, null on the last page, and is passed back as ``?after_path=`` for the next page, so a caller never silently loses rows. The listing is sourced from the content store, which is authoritative for ``(collection_id, path)`` resolution.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -205,7 +205,7 @@ Path-addressed read + list, reconciled onto one GET.  * ``?path=<p>`` set -> ret
 
 Create or replace a document at a path
 
-Upsert the document at ``(collection_id, path)``.  Writes the entity + body atomically, then (search on in P1) re-indexes the body via the service's indexer after the write commits. Returns the stored document metadata.
+Upsert the document at ``(collection_id, path)``. Writes the entity + body atomically, then (search on in P1) re-indexes the body via the service's indexer after the write commits. Returns the stored document metadata.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -229,7 +229,7 @@ Upsert the document at ``(collection_id, path)``.  Writes the entity + body atom
 
 Move a document from one path to another
 
-Move ``from`` -> ``to`` within the collection.  404 (NotFoundError) when ``from`` does not exist; 409 (ConflictError) when ``to`` is already occupied.
+Move ``from`` -> ``to`` within the collection. 404 (NotFoundError) when ``from`` does not exist; 409 (ConflictError) when ``to`` is already occupied.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -271,7 +271,7 @@ Regex line search across the collection's document bodies
 
 Import a zip archive's directory structure into the tree
 
-Map an archive's directories onto the document tree.  Directory segments and filenames are slugified, extensions dropped; binary or non-UTF-8 entries are reported rather than failing the whole import. ``conflict`` selects what happens at an existing path.  The archive is written without per-file embedding: one batched index pass over the collection (the same pass turning search on runs) runs after the writes, so search picks the import up from that pass rather than from one embedder call per entry inside this request.  Size caps answer 413 (FS-04): an upload over ``MAX_ARCHIVE_BYTES`` (32 MiB), an archive listing more than ``MAX_ENTRIES`` entries, or one inflating past ``MAX_UNCOMPRESSED_BYTES``; nothing is written then.
+Map an archive's directories onto the document tree. Directory segments and filenames are slugified, extensions dropped; binary or non-UTF-8 entries are reported rather than failing the whole import. ``conflict`` selects what happens at an existing path. The archive is written without per-file embedding: one batched index pass over the collection (the same pass turning search on runs) runs after the writes, so search picks the import up from that pass rather than from one embedder call per entry inside this request. Size caps answer 413: an upload over ``MAX_ARCHIVE_BYTES`` (32 MiB), an archive listing more than ``MAX_ENTRIES`` entries, or one inflating past ``MAX_UNCOMPRESSED_BYTES``; nothing is written then.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -298,7 +298,7 @@ Map an archive's directories onto the document tree.  Directory segments and fil
 
 List entries indexed in a collection's vector store
 
-Enumerate everything the vector store has for this collection.  Internal (``system=True``) collections store their content directly in the vector index - no ``Document`` rows back them - so the regular ``GET /collections/{id}/documents`` endpoint always returns empty for them. This endpoint surfaces the actual indexed entries by calling the vector store's ``search_by_meta({})`` primitive (which matches every record), then slicing client-side for the requested ``offset`` / ``limit`` window.  Works for user-owned collections too; just returns whatever has been ingested into the vector store regardless of whether Document rows also exist in storage.  When ``document_id`` is supplied, the result is filtered to that single document's chunks before the offset/limit window is applied, so the UI can show "all chunks of this document".  Pagination today is in-process (the vector-store ABC has no native offset/limit). The records list is sorted deterministically by ``(document_id, chunk_id)`` so a slice is stable across calls.
+Enumerate everything the vector store has for this collection. Internal (``system=True``) collections store their content directly in the vector index - no ``Document`` rows back them - so the regular ``GET /collections/{id}/documents`` endpoint always returns empty for them. This endpoint surfaces the actual indexed entries by calling the vector store's ``search_by_meta({})`` primitive (which matches every record), then slicing client-side for the requested ``offset`` / ``limit`` window. Works for user-owned collections too; just returns whatever has been ingested into the vector store regardless of whether Document rows also exist in storage. When ``document_id`` is supplied, the result is filtered to that single document's chunks before the offset/limit window is applied, so the UI can show "all chunks of this document". Pagination today is in-process (the vector-store ABC has no native offset/limit). The records list is sorted deterministically by ``(document_id, chunk_id)`` so a slice is stable across calls.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -320,7 +320,7 @@ Enumerate everything the vector store has for this collection.  Internal (``syst
 
 Push a writable git collection's pending documents back to its source
 
-Commit the pending documents of a writable collection and push them (spec 3.4). A read-only collection is refused 403 (the git read-only answer); a non-fast-forward push is a 409 conflict that asks for a sync first; both are RFC 7807 problems.
+Commit the pending documents of a writable collection and push them. A read-only collection is refused 403 (the git read-only answer); a non-fast-forward push is a 409 conflict that asks for a sync first; both are RFC 7807 problems.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -377,7 +377,7 @@ Report search state and indexing progress
 
 Semantic search within a collection's documents
 
-Vectorise ``body.query`` with the collection's embedder and run a similarity search against the collection's vector store (both resolved from ``Collection.search``), scoped to this collection. Returns ``{"hits": [{document_id, chunk_id, score, text, path, meta}, ...]}``.  The collection must have semantic search enabled: without a search block this answers 409. An enabled collection with nothing indexed yet returns an empty hits list. The embedder is the one declared on ``Collection.search.embedder``, the same one the ingest pipeline used when storing chunks, so query and index vectors live in the same embedding space.
+Vectorise ``body.query`` with the collection's embedder and run a similarity search against the collection's vector store (both resolved from ``Collection.search``), scoped to this collection. Returns ``{"hits": [{document_id, chunk_id, score, text, path, meta}, ...]}``. The collection must have semantic search enabled: without a search block this answers 409. An enabled collection with nothing indexed yet returns an empty hits list. The embedder is the one declared on ``Collection.search.embedder``, the same one the ingest pipeline used when storing chunks, so query and index vectors live in the same embedding space.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -399,7 +399,7 @@ Vectorise ``body.query`` with the collection's embedder and run a similarity sea
 
 Enable semantic search and backfill the collection
 
-Turn semantic search on and index what is already there.  The backfill runs inline: collections are text-only and bounded, so a caller learns the outcome from this response rather than polling. A failure leaves the partial index intact and the state in ``error``; re-issuing the same PUT retries.
+Turn semantic search on and index what is already there. The backfill runs inline: collections are text-only and bounded, so a caller learns the outcome from this response rather than polling. A failure leaves the partial index intact and the state in ``error``; re-issuing the same PUT retries.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -422,7 +422,7 @@ Turn semantic search on and index what is already there.  The backfill runs inli
 
 Sync a git-backed collection from its source now (Fetch now)
 
-Run one sync inline (spec 3.2) and return the sync report plus the updated collection (its ``source.state``). Manual and scheduled syncs of one collection share one in-process lock; a second sync while one runs answers 409.
+Run one sync inline and return the sync report plus the updated collection (its ``source.state``). Manual and scheduled syncs of one collection share one in-process lock; a second sync while one runs answers 409.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|

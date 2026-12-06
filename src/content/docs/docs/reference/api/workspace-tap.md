@@ -9,7 +9,7 @@ sidebar:
 
 Workspace Tap
 
-Open a read-only SSE stream of :class:`TapEvent` frames for a workspace.  See the module docstring for the auth / selector / cursor contract.
+Open a read-only SSE stream of `TapEvent` frames for a workspace. See the module docstring for the auth / selector / cursor contract.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|

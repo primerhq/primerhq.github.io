@@ -43,7 +43,7 @@ Create EmbeddingProvider
 
 Probe a draft embedding provider for its model list
 
-Mirror of ``discover_llm_models`` for embedding providers.  ``openai`` (OpenAI-compatible HTTP) lists whatever the server's ``/models`` answers, chat models included, and ``gemini`` lists the models of Google's ListModels that support ``embedContent``. ``huggingface`` (local sentence-transformers) has no inventory to list, because the operator names its models, so it answers 400 here and the frontend falls back to curated suggestions.
+Mirror of ``discover_llm_models`` for embedding providers. ``openai`` (OpenAI-compatible HTTP) lists whatever the server's ``/models`` answers, chat models included, and ``gemini`` lists the models of Google's ListModels that support ``embedContent``. ``huggingface`` (local sentence-transformers) has no inventory to list, because the operator names its models, so it answers 400 here and the frontend falls back to curated suggestions.
 
 **Request body**
 
