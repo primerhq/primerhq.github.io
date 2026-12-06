@@ -34,7 +34,7 @@ Mutate the singleton row. Unknown scoped ids raise 422 ``tool_unknown``; ids blo
 
 Available Tools Endpoint
 
-Enumerate every catalogue tool with exposability + allowlist flags. Powers the operator console table - each row carries the scoped id, owning toolset, free-form description, the:func:`is_exposable` verdict (with denial reason when blocked), and whether the tool is in the live allowlist. Broken toolset providers are logged + skipped by the service layer so a single failing enumerator never blanks the picker.
+Enumerate every catalogue tool with exposability + allowlist flags. Powers the operator console table - each row carries the scoped id, owning toolset, free-form description, the `is_exposable` verdict (with denial reason when blocked), and whether the tool is in the live allowlist. Broken toolset providers are logged + skipped by the service layer so a single failing enumerator never blanks the picker.
 
 **Responses**
 

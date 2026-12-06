@@ -30,7 +30,7 @@ Provision a user account
 
 Delete a user account
 
-Delete an account, handing over what it owned (access-control Phase 6 Task 1). The sequence is idempotent: the last-admin guard, then the account is disabled (new requests refused, sessions ended), then its sharing is handed over (:func:`primer.access.lifecycle.hand_over`: sole-owned rows to the deleting admin, its grants dropped everywhere, the triggers that run as it disabled), then its MCP sign-ins are forgotten, then the row is deleted. A failure part way leaves a disabled account that still names its leftovers; repeating the DELETE finishes the job.
+Delete an account, handing over what it owned. The sequence is idempotent: the last-admin guard, then the account is disabled (new requests refused, sessions ended), then its sharing is handed over (`primer.access.lifecycle.hand_over`: sole-owned rows to the deleting admin, its grants dropped everywhere, the triggers that run as it disabled), then its MCP sign-ins are forgotten, then the row is deleted. A failure part way leaves a disabled account that still names its leftovers; repeating the DELETE finishes the job.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|

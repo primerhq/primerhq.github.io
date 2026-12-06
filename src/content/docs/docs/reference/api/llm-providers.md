@@ -125,7 +125,7 @@ Replace LLMProvider
 
 Live-probe a saved LLM provider for its upstream model list
 
-Live-probe a provider that already exists, using its stored config. Distinct from ``GET /llm_providers/{id}/models``, which reports what is REGISTERED (its ModelProfile rows). This reports what the upstream currently OFFERS; the difference is what the console's Fetch action turns into new profiles. The draft-config variant above cannot serve the provider detail page: the row the console holds has its secrets redacted, so replaying that config would probe with ``"**********"`` as the API key. Reading the stored row server-side keeps the real secret where it belongs. Returns the same ``{"models": [...]}`` shape, which the console turns into:class:`ModelProfile` rows - discovery lists what the upstream offers; a profile is what this deployment chooses to register. Platform wave P2 (#4/#5): this is the one place a REAL, stored provider is actually probed (the draft-config sibling above has no persisted row to stamp), so success/failure here is stamped onto ``last_probe_at``/``last_probe_ok``/``last_error`` before the original outcome (result or re-raise) proceeds. The stamp writes those three fields and nothing else (:func:`_stamp_saved_probe`).
+Live-probe a provider that already exists, using its stored config. Distinct from ``GET /llm_providers/{id}/models``, which reports what is REGISTERED (its ModelProfile rows). This reports what the upstream currently OFFERS; the difference is what the console's Fetch action turns into new profiles. The draft-config variant above cannot serve the provider detail page: the row the console holds has its secrets redacted, so replaying that config would probe with ``"**********"`` as the API key. Reading the stored row server-side keeps the real secret where it belongs. Returns the same ``{"models": [...]}`` shape, which the console turns into `ModelProfile` rows - discovery lists what the upstream offers; a profile is what this deployment chooses to register. Platform wave P2 (#4/#5): this is the one place a REAL, stored provider is actually probed (the draft-config sibling above has no persisted row to stamp), so success/failure here is stamped onto ``last_probe_at``/``last_probe_ok``/``last_error`` before the original outcome (result or re-raise) proceeds. The stamp writes those three fields and nothing else (`_stamp_saved_probe`).
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -174,7 +174,7 @@ Return the settings catalogue a profile on this provider may set. The catalogue 
 
 List the model names registered on this provider
 
-Return the distinct model names this provider can serve. Derived from the provider's:class:`ModelProfile` rows rather than the adapter: profiles replaced ``LLMProvider.models[]`` as the registry of what a provider serves, so this is a storage query and no longer needs to construct an adapter. Several profiles may share a model name (that is the point of profiles), so names are deduplicated. For a LIVE probe of what the upstream actually offers, use ``POST /v1/llm_providers/_discover_models`` - that is what the console's Fetch action drives.
+Return the distinct model names this provider can serve. Derived from the provider's `ModelProfile` rows rather than the adapter: profiles replaced ``LLMProvider.models[]`` as the registry of what a provider serves, so this is a storage query and no longer needs to construct an adapter. Several profiles may share a model name (that is the point of profiles), so names are deduplicated. For a LIVE probe of what the upstream actually offers, use ``POST /v1/llm_providers/_discover_models`` - that is what the console's Fetch action drives.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -191,7 +191,7 @@ Return the distinct model names this provider can serve. Derived from the provid
 
 Check the agent-runtime CLI on the host this worker runs on
 
-Live-check the CLI an agent-runtime provider drives, on THIS host. The row must exist and be an agent-runtime provider (claude_code, codex or antigravity; 404 otherwise). The answer is ``runtime_status``' five fields (host, installed, version, logged_in, meets_minimum): the CLI's auth output carries account details (email, org) and none of them are read, so none can come back here. The child env is Task 5's scrubbed child_env (controller ruling).
+Live-check the CLI an agent-runtime provider drives, on THIS host. The row must exist and be an agent-runtime provider (claude_code, codex or antigravity; 404 otherwise). The answer is ``runtime_status``' five fields (host, installed, version, logged_in, meets_minimum): the CLI's auth output carries account details (email, org) and none of them are read, so none can come back here.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|

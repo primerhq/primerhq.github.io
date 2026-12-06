@@ -19,7 +19,7 @@ Fan out across every reachable toolset and return a single flat catalogue keyed 
 
 List the built-in toolsets an agent can bind
 
-Every listed id is answered by ``ProviderRegistry.get_toolset`` without storage, so every card opens its detail. The ``collections`` item also carries ``internal_search`` (tri-state, see:func:`_internal_search_on`).
+Every listed id is answered by ``ProviderRegistry.get_toolset`` without storage, so every card opens its detail. The ``collections`` item also carries ``internal_search`` (tri-state, see `_internal_search_on`).
 
 **Responses**
 
@@ -29,7 +29,7 @@ Every listed id is answered by ``ProviderRegistry.get_toolset`` without storage,
 
 Get a toolset (built-in synthesised, user-defined from storage)
 
-GET /v1/toolsets/{id}. Reserved (built-in) toolsets don't have rows in the ``Toolset`` storage backend - they're singletons on the ProviderRegistry - so a naive CRUD.get returns 404 for them, breaking the console's detail page. This shim synthesises a Toolset-shaped response for every id in ``RESERVED_TOOLSET_IDS`` and falls back to the storage row for everything else. Registered on ``builtin_toolsets_router`` which is included BEFORE the CRUD-generated ``toolset_router`` in ``primer/api/app.py``, so this route shadows the CRUD GET-by-id. User-defined ids fall through here too (we delegate to storage), so the CRUD route is effectively never hit for GET-by-id; that's intentional.
+GET /v1/toolsets/{id}. Reserved (built-in) toolsets don't have rows in the ``Toolset`` storage backend - they're singletons on the ProviderRegistry - so a naive CRUD.get() returns 404 for them, breaking the console's detail page. This shim synthesises a Toolset-shaped response for every id in ``RESERVED_TOOLSET_IDS`` and falls back to the storage row for everything else. Registered on ``builtin_toolsets_router`` which is included BEFORE the CRUD-generated ``toolset_router`` in ``primer/api/app.py``, so this route shadows the CRUD GET-by-id. User-defined ids fall through here too (we delegate to storage), so the CRUD route is effectively never hit for GET-by-id; that's intentional.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|

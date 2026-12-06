@@ -34,7 +34,7 @@ Overwrite ``agents.md`` in the default workspace (prime) with the instructions t
 
 ## `POST /v1/setup/seed`
 
-Run the S5 ensure pass now
+Ensure the seeded defaults now
 
 Idempotently ensure the seeded world, then report setup state.
 

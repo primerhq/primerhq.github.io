@@ -30,7 +30,7 @@ Bulk-remove all workers currently in the ``dead`` state. Dead workers are rows t
 
 Per-lane task counters read from the in-process instruments
 
-Aggregate ``worker_tasks_total`` + ``worker_task_duration_seconds``. The workers page needs numbers, not Prometheus exposition text: the text format is a scrape target, not a UI API (12-s7-design.md section 6). Values are this process's own instruments, so a multi-process deployment reports per-process figures, exactly like /v1/health's worker_pool block.
+Aggregate ``worker_tasks_total`` + ``worker_task_duration_seconds``. The workers page needs numbers, not Prometheus exposition text: the text format is a scrape target, not a UI API. Values are this process's own instruments, so a multi-process deployment reports per-process figures, exactly like /v1/health's worker_pool block.
 
 **Responses**
 

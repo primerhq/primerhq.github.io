@@ -366,7 +366,7 @@ Find the Agent rows matching a predicate tree, as a page the caller can read.
 | `offset` | integer | no | Offset-based: number of items to skip. |
 | `cursor` | string | no | Cursor-based: opaque cursor returned as ``next_cursor`` by a prior list call. |
 | `order_by` | array | no | Sort spec, e. |
-| `predicate` | object | no | Predicate tree (see:class:`primer. |
+| `predicate` | object | no | Predicate tree (see `primer. |
 
 ## `system__find_artifact_storage_providers`
 
@@ -378,7 +378,7 @@ Find artifact-storage provider rows matching a predicate tree; same paging as li
 | `offset` | integer | no | Offset-based: number of items to skip. |
 | `cursor` | string | no | Cursor-based: opaque cursor returned as ``next_cursor`` by a prior list call. |
 | `order_by` | array | no | Sort spec, e. |
-| `predicate` | object | no | Predicate tree (see:class:`primer. |
+| `predicate` | object | no | Predicate tree (see `primer. |
 
 ## `system__find_channel_providers`
 
@@ -390,7 +390,7 @@ Find ChannelProvider rows matching a predicate tree; same pagination as ``list_c
 | `offset` | integer | no | Offset-based: number of items to skip. |
 | `cursor` | string | no | Cursor-based: opaque cursor returned as ``next_cursor`` by a prior list call. |
 | `order_by` | array | no | Sort spec, e. |
-| `predicate` | object | no | Predicate tree (see:class:`primer. |
+| `predicate` | object | no | Predicate tree (see `primer. |
 
 ## `system__find_channels`
 
@@ -402,7 +402,7 @@ Find Channel rows matching a predicate tree; same pagination as ``list_channels`
 | `offset` | integer | no | Offset-based: number of items to skip. |
 | `cursor` | string | no | Cursor-based: opaque cursor returned as ``next_cursor`` by a prior list call. |
 | `order_by` | array | no | Sort spec, e. |
-| `predicate` | object | no | Predicate tree (see:class:`primer. |
+| `predicate` | object | no | Predicate tree (see `primer. |
 
 ## `system__find_collection_documents_by_meta`
 
@@ -427,7 +427,7 @@ Find collection rows matching a predicate tree; same pagination as list_collecti
 | `offset` | integer | no | Offset-based: number of items to skip. |
 | `cursor` | string | no | Cursor-based: opaque cursor returned as ``next_cursor`` by a prior list call. |
 | `order_by` | array | no | Sort spec, e. |
-| `predicate` | object | no | Predicate tree (see:class:`primer. |
+| `predicate` | object | no | Predicate tree (see `primer. |
 
 ## `system__find_cross_encoder_providers`
 
@@ -439,7 +439,7 @@ Find cross-encoder provider rows matching a predicate tree; same paging as list_
 | `offset` | integer | no | Offset-based: number of items to skip. |
 | `cursor` | string | no | Cursor-based: opaque cursor returned as ``next_cursor`` by a prior list call. |
 | `order_by` | array | no | Sort spec, e. |
-| `predicate` | object | no | Predicate tree (see:class:`primer. |
+| `predicate` | object | no | Predicate tree (see `primer. |
 
 ## `system__find_documents`
 
@@ -451,7 +451,7 @@ Find document rows matching a predicate tree; same pagination as the entity ``li
 | `offset` | integer | no | Offset-based: number of items to skip. |
 | `cursor` | string | no | Cursor-based: opaque cursor returned as ``next_cursor`` by a prior list call. |
 | `order_by` | array | no | Sort spec, e. |
-| `predicate` | object | no | Predicate tree (see:class:`primer. |
+| `predicate` | object | no | Predicate tree (see `primer. |
 
 ## `system__find_embedding_providers`
 
@@ -463,7 +463,7 @@ Find embedding provider rows matching a predicate tree; same paging as list_embe
 | `offset` | integer | no | Offset-based: number of items to skip. |
 | `cursor` | string | no | Cursor-based: opaque cursor returned as ``next_cursor`` by a prior list call. |
 | `order_by` | array | no | Sort spec, e. |
-| `predicate` | object | no | Predicate tree (see:class:`primer. |
+| `predicate` | object | no | Predicate tree (see `primer. |
 
 ## `system__find_graph_threads`
 
@@ -475,7 +475,7 @@ Find the graph run rows (GraphThread) matching a predicate tree, as a page the c
 | `offset` | integer | no | Offset-based: number of items to skip. |
 | `cursor` | string | no | Cursor-based: opaque cursor returned as ``next_cursor`` by a prior list call. |
 | `order_by` | array | no | Sort spec, e. |
-| `predicate` | object | no | Predicate tree (see:class:`primer. |
+| `predicate` | object | no | Predicate tree (see `primer. |
 
 ## `system__find_graphs`
 
@@ -487,7 +487,7 @@ Find the Graph rows matching a predicate tree, as a page the caller can read.
 | `offset` | integer | no | Offset-based: number of items to skip. |
 | `cursor` | string | no | Cursor-based: opaque cursor returned as ``next_cursor`` by a prior list call. |
 | `order_by` | array | no | Sort spec, e. |
-| `predicate` | object | no | Predicate tree (see:class:`primer. |
+| `predicate` | object | no | Predicate tree (see `primer. |
 
 ## `system__find_llm_providers`
 
@@ -499,7 +499,7 @@ Find LLM provider rows matching a predicate tree; same paging as list_llm_provid
 | `offset` | integer | no | Offset-based: number of items to skip. |
 | `cursor` | string | no | Cursor-based: opaque cursor returned as ``next_cursor`` by a prior list call. |
 | `order_by` | array | no | Sort spec, e. |
-| `predicate` | object | no | Predicate tree (see:class:`primer. |
+| `predicate` | object | no | Predicate tree (see `primer. |
 
 ## `system__find_model_profiles`
 
@@ -511,7 +511,7 @@ Find model profile rows matching a predicate tree; same paging as list_model_pro
 | `offset` | integer | no | Offset-based: number of items to skip. |
 | `cursor` | string | no | Cursor-based: opaque cursor returned as ``next_cursor`` by a prior list call. |
 | `order_by` | array | no | Sort spec, e. |
-| `predicate` | object | no | Predicate tree (see:class:`primer. |
+| `predicate` | object | no | Predicate tree (see `primer. |
 
 ## `system__find_semantic_search_providers`
 
@@ -523,7 +523,7 @@ Find semantic-search provider rows matching a predicate tree; same paging as lis
 | `offset` | integer | no | Offset-based: number of items to skip. |
 | `cursor` | string | no | Cursor-based: opaque cursor returned as ``next_cursor`` by a prior list call. |
 | `order_by` | array | no | Sort spec, e. |
-| `predicate` | object | no | Predicate tree (see:class:`primer. |
+| `predicate` | object | no | Predicate tree (see `primer. |
 
 ## `system__find_tool_approval_policies`
 
@@ -535,7 +535,7 @@ Find ToolApprovalPolicy rows matching a predicate tree; same pagination as ``lis
 | `offset` | integer | no | Offset-based: number of items to skip. |
 | `cursor` | string | no | Cursor-based: opaque cursor returned as ``next_cursor`` by a prior list call. |
 | `order_by` | array | no | Sort spec, e. |
-| `predicate` | object | no | Predicate tree (see:class:`primer. |
+| `predicate` | object | no | Predicate tree (see `primer. |
 
 ## `system__find_toolsets`
 
@@ -547,7 +547,7 @@ Find Toolset rows matching a predicate tree; same pagination as ``list_toolsets`
 | `offset` | integer | no | Offset-based: number of items to skip. |
 | `cursor` | string | no | Cursor-based: opaque cursor returned as ``next_cursor`` by a prior list call. |
 | `order_by` | array | no | Sort spec, e. |
-| `predicate` | object | no | Predicate tree (see:class:`primer. |
+| `predicate` | object | no | Predicate tree (see `primer. |
 
 ## `system__get_active_artifact_store`
 

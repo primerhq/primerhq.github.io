@@ -108,7 +108,7 @@ Get the runtime view of a session: ``{info, status}``. ``info`` is the on-disk s
 
 Rename a session (set its friendly display name)
 
-Set (or clear) a session's friendly name. Rewrites the ``name`` on the on-disk:class:`SessionInfo` (``session.json``) via:meth:`AgentSession.set_name` - the authoritative display source for the workspace sessions list - and best-effort mirrors it onto the scheduler-visible:class:`WorkspaceSession` row so the top-level ``GET /sessions/{id}`` read agrees. An empty / null name clears the label (the console falls back to the id). Returns the updated:class:`SessionInfo`. Access: a rename is a full act in the session's workspace.
+Set (or clear) a session's friendly name. Rewrites the ``name`` on the on-disk `SessionInfo` (``session.json``) via `AgentSession.set_name` - the authoritative display source for the workspace sessions list - and best-effort mirrors it onto the scheduler-visible `WorkspaceSession` row so the top-level ``GET /sessions/{id}`` read agrees. An empty / null name clears the label (the console falls back to the id). Returns the updated `SessionInfo`. Access: a rename is a full act in the session's workspace.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -149,7 +149,7 @@ Best-effort detach. The TTL covers a client that never calls it.
 
 Attach a client to a session (also the heartbeat)
 
-Register (or refresh) a live client attachment for this session. Turns STARTED while an attachment is live carry the client toolset (S3 spec section 4). ``attached_seq`` is the replay fence the caller must apply to delivery records: execute above it, render at or below.
+Register (or refresh) a live client attachment for this session. Turns STARTED while an attachment is live carry the client toolset. ``attached_seq`` is the replay fence the caller must apply to delivery records: execute above it, render at or below.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -195,7 +195,7 @@ Point a session at a different agent or graph. An idle session switches immediat
 
 Hard cancel - transitions to ENDED/cancelled
 
-Hard cancel. * For sessions no worker is leasing (CREATED / WAITING / PAUSED) we transition directly to ENDED with ``ended_reason='cancelled'``. * For RUNNING sessions we set the cancel flag and publish the ``session:{sid}:cancel`` event bus key - the engine-path worker's ``_cancel_watcher`` (``primer/session/dispatch.py``) listens on that key and preempts the running turn. We also call the legacy ``scheduler.signal_cancel`` for backward compat with the pre-engine claim path. * 409 when the session is already ENDED. * 404 as the session's missing-row text when the caller is a stranger to its workspace, and 403 when the caller holds a level below full (the session inherits its workspace's access), before anything is written. Delegates to:func:`primer.workspace.session_factory.cancel_session` so the REST route and the ``cancel_workspace_session`` MCP tool share one canonical path. Access: a cancel is a full act in the session's workspace, which the session inherits; the rank floor under it is gone.
+Hard cancel. * For sessions no worker is leasing (CREATED / WAITING / PAUSED) we transition directly to ENDED with ``ended_reason='cancelled'``. * For RUNNING sessions we set the cancel flag and publish the ``session:{sid}:cancel`` event bus key - the engine-path worker's ``_cancel_watcher`` (``primer/session/dispatch.py``) listens on that key and preempts the running turn. We also call the legacy ``scheduler.signal_cancel`` for backward compat with the pre-engine claim path. * 409 when the session is already ENDED. * 404 as the session's missing-row text when the caller is a stranger to its workspace, and 403 when the caller holds a level below full (the session inherits its workspace's access), before anything is written. Delegates to `primer.workspace.session_factory.cancel_session` so the REST route and the ``cancel_workspace_session`` MCP tool share one canonical path. Access: a cancel is a full act in the session's workspace, which the session inherits; the rank floor under it is gone.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -235,7 +235,7 @@ Summarise the visible history and append the fold marker. The summarising call t
 
 Stop the in-flight turn but keep the session alive
 
-Stop (interrupt) the running turn without ending the session. RUNNING: flag ``interrupt_requested`` on the session row, then publish ``session:{sid}:cancel``. The worker running the turn stops it at its next wait for the model and lands the session in WAITING (alive). The bus message is the fast path (milliseconds); the flag is the durable one, which the worker re-reads every couple of seconds while the turn runs (``primer.session.dispatch._INTERRUPT_POLL_S``). So a publish that fails here is logged and counted but still answers 200: the Stop is delayed, not lost. Non-running: 200 no-op. ENDED: 409 (studio-agents-interact §4.4). PARKED (waiting on an approval, an answer or a timer): 409, and nothing is recorded, because no turn is running and a flag left on the row would kill the continuation after a later decision. RESUMABLE (the event fired and a worker is resuming the parked turn): 409 as well, with its own text, because a graph or subagent resume runs model calls inline. Access: full on the session's workspace (it inherits its access), before anything is recorded or published; a stranger answers the session's missing-row text.
+Stop (interrupt) the running turn without ending the session. RUNNING: flag ``interrupt_requested`` on the session row, then publish ``session:{sid}:cancel``. The worker running the turn stops it at its next wait for the model and lands the session in WAITING (alive). The bus message is the fast path (milliseconds); the flag is the durable one, which the worker re-reads every couple of seconds while the turn runs (``primer.session.dispatch._INTERRUPT_POLL_S``). So a publish that fails here is logged and counted but still answers 200: the Stop is delayed, not lost. Non-running: 200 no-op. ENDED: 409. PARKED (waiting on an approval, an answer or a timer): 409, and nothing is recorded, because no turn is running and a flag left on the row would kill the continuation after a later decision. RESUMABLE (the event fired and a worker is resuming the parked turn): 409 as well, with its own text, because a graph or subagent resume runs model calls inline. Access: full on the session's workspace (it inherits its access), before anything is recorded or published; a stranger answers the session's missing-row text.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -255,7 +255,7 @@ Stop (interrupt) the running turn without ending the session. RUNNING: flag ``in
 
 Soft pause request
 
-Soft pause. * For sessions that no worker is holding a lease on (CREATED / WAITING) we transition directly to PAUSED. * For RUNNING sessions we set ``pause_requested=True`` on the row and return - the worker observes the flag at the next turn boundary: a turn not yet started goes PAUSED without running, and a turn in flight finishes and leaves the row PAUSED with the flag still set (an autonomous session whose turn ends it still ends). * 409 when the session is already ENDED. * 404 as the session's missing-row text when the caller is a stranger to its workspace, and 403 when the caller holds a level below full (the session inherits its workspace's access), before anything is written: a pause stops a run the caller may not drive. Delegates to:func:`primer.workspace.session_factory.pause_session`, the one path the ``pause_workspace_session`` tool takes too. Access: a pause is a full act in the session's workspace, which the session inherits; the rank floor under it is gone.
+Soft pause. * For sessions that no worker is holding a lease on (CREATED / WAITING) we transition directly to PAUSED. * For RUNNING sessions we set ``pause_requested=True`` on the row and return - the worker observes the flag at the next turn boundary: a turn not yet started goes PAUSED without running, and a turn in flight finishes and leaves the row PAUSED with the flag still set (an autonomous session whose turn ends it still ends). * 409 when the session is already ENDED. * 404 as the session's missing-row text when the caller is a stranger to its workspace, and 403 when the caller holds a level below full (the session inherits its workspace's access), before anything is written: a pause stops a run the caller may not drive. Delegates to `primer.workspace.session_factory.pause_session`, the one path the ``pause_workspace_session`` tool takes too. Access: a pause is a full act in the session's workspace, which the session inherits; the rank floor under it is gone.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -341,7 +341,7 @@ Persist a schema for every later turn of this session. Refused mid-turn: the in-
 
 Reset an ended session and re-invoke (reset-same-session + wake)
 
-Re-open an ENDED session and invoke it (studio-agents-interact §5.3). A person's Restart: it reopens a session an operator cancelled, which no tool call or other message does. Access: full on the session's workspace (it inherits its access), before anything is touched; a stranger answers the session's missing-row text.
+Re-open an ENDED session and invoke it. A person's Restart: it reopens a session an operator cancelled, which no tool call or other message does. Access: full on the session's workspace (it inherits its access), before anything is touched; a stranger answers the session's missing-row text.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -365,7 +365,7 @@ Re-open an ENDED session and invoke it (studio-agents-interact §5.3). A person'
 
 Idempotent start-or-resume
 
-Idempotent start-or-resume. * No-op (200) when the session is already RUNNING. * Transitions CREATED (never started) / PAUSED / WAITING to RUNNING, stamps ``started_at`` if unset, clears the pause flag, and enqueues with the scheduler. * 409 when the session is ENDED. * 404 when the session's workspace is the caller's missing-row text (a stranger to it), and 403 when the caller holds a level below full (the session inherits its workspace's access), before anything is written. Delegates to:func:`primer.workspace.session_factory.resume_session`, the one path the ``resume_workspace_session`` tool takes too; its docstring holds the write's fencing. Access: a resume is a full act in the session's workspace, which the session inherits; the rank floor under it is gone.
+Idempotent start-or-resume. * No-op (200) when the session is already RUNNING. * Transitions CREATED (never started) / PAUSED / WAITING to RUNNING, stamps ``started_at`` if unset, clears the pause flag, and enqueues with the scheduler. * 409 when the session is ENDED. * 404 when the session's workspace is the caller's missing-row text (a stranger to it), and 403 when the caller holds a level below full (the session inherits its workspace's access), before anything is written. Delegates to `primer.workspace.session_factory.resume_session`, the one path the ``resume_workspace_session`` tool takes too; its docstring holds the write's fencing. Access: a resume is a full act in the session's workspace, which the session inherits; the rank floor under it is gone.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -408,7 +408,7 @@ Cut a session's visible history back to an earlier user message. Appends a rewin
 
 Send a message - invoke / steer / resume (auto-wake)
 
-Send a user message to a session and auto-wake it. One input, four behaviours (studio-agents-interact §5.1): a message to a CREATED session invokes it; to a RUNNING/WAITING session it queues as the next turn (steer); to a PAUSED session it resumes; to an ENDED session it reopens it as a fresh invocation (divider + run). 409 only when an ENDED session is non-restartable (workspace_lost/force_deleted). Access: full on the session's workspace (it inherits its access), before anything is routed, written or announced; a stranger answers the session's missing-row text.
+Send a user message to a session and auto-wake it. One input, four behaviours: a message to a CREATED session invokes it; to a RUNNING/WAITING session it queues as the next turn (steer); to a PAUSED session it resumes; to an ENDED session it reopens it as a fresh invocation (divider + run). 409 only when an ENDED session is non-restartable (workspace_lost/force_deleted). Access: full on the session's workspace (it inherits its access), before anything is routed, written or announced; a stranger answers the session's missing-row text.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|

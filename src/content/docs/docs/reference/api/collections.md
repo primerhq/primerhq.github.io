@@ -320,7 +320,7 @@ Enumerate everything the vector store has for this collection. Internal (``syste
 
 Push a writable git collection's pending documents back to its source
 
-Commit the pending documents of a writable collection and push them (spec 3.4). A read-only collection is refused 403 (the git read-only answer); a non-fast-forward push is a 409 conflict that asks for a sync first; both are RFC 7807 problems.
+Commit the pending documents of a writable collection and push them. A read-only collection is refused 403 (the git read-only answer); a non-fast-forward push is a 409 conflict that asks for a sync first; both are RFC 7807 problems.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -422,7 +422,7 @@ Turn semantic search on and index what is already there. The backfill runs inlin
 
 Sync a git-backed collection from its source now (Fetch now)
 
-Run one sync inline (spec 3.2) and return the sync report plus the updated collection (its ``source.state``). Manual and scheduled syncs of one collection share one in-process lock; a second sync while one runs answers 409.
+Run one sync inline and return the sync report plus the updated collection (its ``source.state``). Manual and scheduled syncs of one collection share one in-process lock; a second sync while one runs answers 409.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|

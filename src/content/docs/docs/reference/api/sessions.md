@@ -9,7 +9,7 @@ sidebar:
 
 List sessions across workspaces (optionally filtered)
 
-List sessions across workspaces, optionally filtered. Per spec §11.2. When no filter query params are supplied, falls back to a plain paginated list. When any filter is supplied, builds an AND-joined predicate and dispatches to:meth:`Storage.find`.
+List sessions across workspaces, optionally filtered. When no filter query params are supplied, falls back to a plain paginated list. When any filter is supplied, builds an AND-joined predicate and dispatches to `Storage.find`.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -106,7 +106,7 @@ Return the recorded ``messages.jsonl`` rows for this session. This serves the fu
 
 Read the session's per-turn structured log
 
-Return the JSONL-encoded turn-log events for this session. Reads ``<state_path>/sessions/<session_id>/turns.jsonl`` via the workspace runtime's:meth:`read_file`. Pagination is offset-based; ``since_seq`` skips events with ``seq <= since_seq`` so polling clients can ask for "everything new since the last frame". Access: the session inherits its workspace's access; a stranger answers the session's missing-row text.
+Return the JSONL-encoded turn-log events for this session. Reads ``<state_path>/sessions/<session_id>/turns.jsonl`` via the workspace runtime's `read_file`. Pagination is offset-based; ``since_seq`` skips events with ``seq <= since_seq`` so polling clients can ask for "everything new since the last frame". Access: the session inherits its workspace's access; a stranger answers the session's missing-row text.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -127,7 +127,7 @@ Return the JSONL-encoded turn-log events for this session. Reads ``<state_path>/
 
 Derive one turn's execution timeline
 
-Fold this turn's records into a tree: model calls, tool round-trips, graph nodes, delegated subagent calls, and any wait segment. Pure derivation (12-s7-design.md section 6): no trace system, no new write path. ``turn_no`` is the window ordinal produced by terminal counting over every record in messages.jsonl (a failed turn is ONE window, however many error records it wrote, and a graph turn is ONE window, however many nodes finished inside it: ``TurnWindowScanner``), and it selects the turn-log envelope run at the same ordinal. Counting is deliberately done on the UNFOLDED log so a compaction or a rewind cannot retarget a turn_no already in circulation; the response echoes the window's ``terminal_seq`` for callers that want to re-resolve it. Works on any historical session. Access: the session inherits its workspace's access; a stranger answers the session's missing-row text.
+Fold this turn's records into a tree: model calls, tool round-trips, graph nodes, delegated subagent calls, and any wait segment. Pure derivation: no trace system, no new write path. ``turn_no`` is the window ordinal produced by terminal counting over every record in messages.jsonl (a failed turn is ONE window, however many error records it wrote, and a graph turn is ONE window, however many nodes finished inside it: ``TurnWindowScanner``), and it selects the turn-log envelope run at the same ordinal. Counting is deliberately done on the UNFOLDED log so a compaction or a rewind cannot retarget a turn_no already in circulation; the response echoes the window's ``terminal_seq`` for callers that want to re-resolve it. Works on any historical session. Access: the session inherits its workspace's access; a stranger answers the session's missing-row text.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
