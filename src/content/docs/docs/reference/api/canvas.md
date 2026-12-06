@@ -68,7 +68,7 @@ The canvas of a session; a session without one has the empty canvas (reading nev
 
 **Responses**
 
-- `200`: `CanvasView \| CanvasLangView`
+- `200`: `CanvasView | CanvasLangView`
 - `404`: `ProblemDetails`
 - `422`: `ProblemDetails`
 - `500`: `ProblemDetails`

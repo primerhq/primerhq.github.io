@@ -19,7 +19,7 @@ List SemanticSearchProvider
 
 **Responses**
 
-- `200`: `OffsetPageResponse[Any] \| CursorPageResponse[Any]`
+- `200`: `OffsetPageResponse[Any] | CursorPageResponse[Any]`
 - `400`: `ProblemDetails`
 - `422`: `ProblemDetails`
 - `500`: `ProblemDetails`
@@ -71,7 +71,7 @@ Find SemanticSearchProvider with predicate
 
 **Responses**
 
-- `200`: `OffsetPageResponse[Any] \| CursorPageResponse[Any]`
+- `200`: `OffsetPageResponse[Any] | CursorPageResponse[Any]`
 - `400`: `ProblemDetails`
 - `422`: `ProblemDetails`
 - `500`: `ProblemDetails`

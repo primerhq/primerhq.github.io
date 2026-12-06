@@ -19,7 +19,7 @@ List ModelProfile
 
 **Responses**
 
-- `200`: `OffsetPageResponse[Any] \| CursorPageResponse[Any]`
+- `200`: `OffsetPageResponse[Any] | CursorPageResponse[Any]`
 - `400`: `ProblemDetails`
 - `422`: `ProblemDetails`
 - `500`: `ProblemDetails`
@@ -53,7 +53,7 @@ One page of model profiles, sorted by id, each as ``{id, description, kind, cont
 
 **Responses**
 
-- `200`: `OffsetPageResponse[ModelProfileChoice] \| CursorPageResponse[ModelProfileChoice]`
+- `200`: `OffsetPageResponse[ModelProfileChoice] | CursorPageResponse[ModelProfileChoice]`
 - `400`: `ProblemDetails`
 - `422`: `ProblemDetails`
 - `500`: `ProblemDetails`
@@ -68,7 +68,7 @@ Find ModelProfile with predicate
 
 **Responses**
 
-- `200`: `OffsetPageResponse[Any] \| CursorPageResponse[Any]`
+- `200`: `OffsetPageResponse[Any] | CursorPageResponse[Any]`
 - `400`: `ProblemDetails`
 - `422`: `ProblemDetails`
 - `500`: `ProblemDetails`
