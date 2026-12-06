@@ -9,7 +9,7 @@ sidebar:
 
 Restore the default definitions of the seeded agents
 
-Re-apply the DEFAULT prompt, grants, description and soft compaction of every seeded agent.  The roster is ``SEEDED_AGENT_FACTORIES``, the one mapping the seed and migrations 11, 15, 30, 34, 38 and 40 iterate too. Explicitly overwrites exactly those rows and nothing else. The model profile each row runs under is PRESERVED: repointing the primer agent at a better model is a configuration choice, not a drift. The soft compaction setting is restored the same way migration 40 gates it: only when the row's effective hard trigger is above the shipped 0.8 threshold, else the stored value stays (one INFO line names the agent and both values).
+Re-apply the DEFAULT prompt, grants, description and soft compaction of every seeded agent. The roster is ``SEEDED_AGENT_FACTORIES``, the one mapping the seed and migrations 11, 15, 30, 34, 38 and 40 iterate too. Explicitly overwrites exactly those rows and nothing else. The model profile each row runs under is PRESERVED: repointing the primer agent at a better model is a configuration choice, not a drift. The soft compaction setting is restored the same way migration 40 gates it: only when the row's effective hard trigger is above the shipped 0.8 threshold, else the stored value stays (one INFO line names the agent and both values).
 
 **Responses**
 
@@ -21,7 +21,7 @@ Re-apply the DEFAULT prompt, grants, description and soft compaction of every se
 
 Rewrite prime's agents.md with the shipped version
 
-Overwrite ``agents.md`` in the default workspace (prime) with the instructions the platform ships.  The explicit reset of pivot P2 (design 5.1): a boot only ever writes the file when it is absent, so this is the one way back to the shipped text after an edit. Only ``agents.md`` is written; an ``AGENTS.md`` beside it is left in place, and is not read while ``agents.md`` exists (``shadows`` names it). Admin only, like every setup route. The tool twin is ``system__reset_prime_instructions``.
+Overwrite ``agents.md`` in the default workspace (prime) with the instructions the platform ships. The explicit reset of pivot P2 (design 5.1): a boot only ever writes the file when it is absent, so this is the one way back to the shipped text after an edit. Only ``agents.md`` is written; an ``AGENTS.md`` beside it is left in place, and is not read while ``agents.md`` exists (``shadows`` names it). Admin only, like every setup route. The tool twin is ``system__reset_prime_instructions``.
 
 **Responses**
 

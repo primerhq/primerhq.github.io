@@ -120,7 +120,7 @@ Get info for a single file or directory
 
 Move or rename a file or directory within the workspace
 
-Move / rename ``src`` to ``dst`` within one workspace.  Query params ``src`` + ``dst`` mirror the other file endpoints' use of ``path``. The backend enforces the safety envelope (root-relative, no reserved-tree escape, no clobber of an existing ``dst``, no dir-into-its- own-descendant); violations surface as 400 / 404 / 409. Backends that do not implement move return 501.
+Move / rename ``src`` to ``dst`` within one workspace. Query params ``src`` + ``dst`` mirror the other file endpoints' use of ``path``. The backend enforces the safety envelope (root-relative, no reserved-tree escape, no clobber of an existing ``dst``, no dir-into-its- own-descendant); violations surface as 400 / 404 / 409. Backends that do not implement move return 501.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -164,7 +164,7 @@ Return a one-level directory tree
 | `workspace_id` | path | yes | `string` | - |
 | `path` | query | no | `string` | Workspace-relative path |
 | `depth` | query | no | `integer` | Tree depth (only depth=1 is supported; deeper values are accepted but treated as 1) |
-| `hidden` | query | no | `boolean` | Include hidden entries (the runtime's .state and .tmp trees; admins only) |
+| `hidden` | query | no | `boolean` | Include hidden entries (the runtime's.state and.tmp trees; admins only) |
 
 **Responses**
 

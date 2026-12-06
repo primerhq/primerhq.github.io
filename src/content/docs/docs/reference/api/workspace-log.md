@@ -9,7 +9,7 @@ sidebar:
 
 Show one commit: header + per-file unified diff
 
-Return the diff payload for a single commit in the workspace state repo. The returned shape is ``{sha, subject, body, parent, files: [{path, status, patch}]}``.  The state repo IS the ``.state`` tree (every path in it is runtime state: transcripts with any legacy traceback, session.json, mounts.json), so a non-admin gets the header with ``files: []`` and ``files_hidden: true`` (A-22). Admins get the full diff.
+Return the diff payload for a single commit in the workspace state repo. The returned shape is ``{sha, subject, body, parent, files: [{path, status, patch}]}``. The state repo IS the ``.state`` tree (every path in it is runtime state: transcripts with any legacy traceback, session.json, mounts.json), so a non-admin gets the header with ``files: []`` and ``files_hidden: true``. Admins get the full diff.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|

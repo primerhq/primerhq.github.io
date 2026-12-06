@@ -43,7 +43,7 @@ Create ModelProfile
 
 List model profiles by id, description, kind and context length (any signed-in user)
 
-One page of model profiles, sorted by id, each as ``{id, description, kind, context_length}``.  Paged like ``GET /v1/model_profiles``: ``limit`` (1-200, default 20) with ``offset`` or ``cursor``. ``kind`` is ``single`` or ``aggregated``; ``context_length`` is the stored window, null for an aggregated profile. The provider, the model name, the members and the ``config`` are never part of the answer.
+One page of model profiles, sorted by id, each as ``{id, description, kind, context_length}``. Paged like ``GET /v1/model_profiles``: ``limit`` (1-200, default 20) with ``offset`` or ``cursor``. ``kind`` is ``single`` or ``aggregated``; ``context_length`` is the stored window, null for an aggregated profile. The provider, the model name, the members and the ``config`` are never part of the answer.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|

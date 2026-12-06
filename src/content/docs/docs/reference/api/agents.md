@@ -58,7 +58,7 @@ Find Agent with predicate
 
 Validate the agent's external references
 
-Returns ``{"ok": bool, "issues": [...], "warnings": [...]}``.  ``issues`` describe unresolved references on the agent (they make ``ok`` false). ``warnings`` are things that may work but probably do not (01a10c6b): an output cap that fills the model's context window. Does NOT call the live LLM or toolset providers - that would belong on a future ``/ready`` endpoint with stronger semantics.
+Returns ``{"ok": bool, "issues": [...], "warnings": [...]}``. ``issues`` describe unresolved references on the agent (they make ``ok`` false). ``warnings`` are things that may work but probably do not: an output cap that fills the model's context window. Does NOT call the live LLM or toolset providers - that would belong on a future ``/ready`` endpoint with stronger semantics.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|

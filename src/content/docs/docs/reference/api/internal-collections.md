@@ -9,7 +9,7 @@ sidebar:
 
 Start (or restart) the bootstrap pipeline
 
-Enable semantic search on the system collection and index it.  S2: the old asynchronous bootstrap pipeline is gone. Enabling runs inline and returns the outcome, so there is nothing to poll and no in-flight row to race on. The system collection itself is regenerated unconditionally at startup and is readable without any of this; this toggle governs vectorisation only.
+Enable semantic search on the system collection and index it. S2: the old asynchronous bootstrap pipeline is gone. Enabling runs inline and returns the outcome, so there is nothing to poll and no in-flight row to race on. The system collection itself is regenerated unconditionally at startup and is readable without any of this; this toggle governs vectorisation only.
 
 **Responses**
 
@@ -22,7 +22,7 @@ Enable semantic search on the system collection and index it.  S2: the old async
 
 Current bootstrap progress / lifecycle state
 
-Return the singleton status row.  Always returns 200 - when no bootstrap has ever run, a synthetic ``status='idle'`` row is returned so the UI doesn't need to distinguish "no row yet" from "row says idle".
+Return the singleton status row. Always returns 200 - when no bootstrap has ever run, a synthetic ``status='idle'`` row is returned so the UI doesn't need to distinguish "no row yet" from "row says idle".
 
 **Responses**
 

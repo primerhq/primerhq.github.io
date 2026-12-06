@@ -9,7 +9,7 @@ sidebar:
 
 Receive an inbound webhook
 
-Accept a webhook POST and dispatch the associated trigger's subscriptions.  Returns 202 immediately; subscriptions are dispatched asynchronously.
+Accept a webhook POST and dispatch the associated trigger's subscriptions. Returns 202 immediately; subscriptions are dispatched asynchronously.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
@@ -31,7 +31,7 @@ Accept a webhook POST and dispatch the associated trigger's subscriptions.  Retu
 
 Poll one webhook delivery for its result
 
-Return a delivery's status and, once complete, its run results.  Same capability token and same per-token rate-limit bucket as the POST (S6 section 4), so a caller that received a 202 can finish the exchange with the credentials it already has.
+Return a delivery's status and, once complete, its run results. Same capability token and same per-token rate-limit bucket as the POST (S6 section 4), so a caller that received a 202 can finish the exchange with the credentials it already has.
 
 | Parameter | In | Required | Type | Description |
 |---|---|---|---|---|
