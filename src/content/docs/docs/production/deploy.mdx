@@ -20,7 +20,7 @@ Two mounts in the compose file are for development. The `ui/` bind makes JSX and
 
 ## The image
 
-The `Dockerfile` builds the app with `uv`, all extras by default. The entrypoint then picks one of two configurations from the environment (see [Production setup](/docs/production/setup/)), the Postgres mode for a real deployment or the standalone embedded-SQLite mode for a throwaway instance. The `HEALTHCHECK` polls `/v1/health`, so the container orchestrators that honor healthchecks see the scheduler's state, not just the port.
+The `Dockerfile` builds the app with `uv`, and its default extra set is the slim one (core plus `kubernetes`, `docker`, `channels`, `lance` and `s3`), which drops the multi-GB huggingface torch stack; the batteries-included image needs `--build-arg UV_SYNC_EXTRAS="--all-extras"`. The all-extras default is the compose route's (the compose section above). The entrypoint then picks one of two configurations from the environment (see [Production setup](/docs/production/setup/)), the Postgres mode for a real deployment or the standalone embedded-SQLite mode for a throwaway instance. The `HEALTHCHECK` polls `/v1/health`, so the container orchestrators that honor healthchecks see the scheduler's state, not just the port.
 
 ## Kubernetes
 

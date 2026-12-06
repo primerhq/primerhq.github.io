@@ -40,3 +40,10 @@ test("a term in a frontmatter title still fails", () => {
 test("a term in a double backtick span passes", () => {
   assert.deepEqual(checkText(stripCode("calls ``chats`` on the provider")), []);
 });
+test("a hit below a fence reports the real line number", () => {
+  const md = ["copy", "more copy", "```", "chats.enabled: false", "still code", "```", "open the chats page"].join("\n");
+  // "open the chats page" is real line 7; the 3-line fence above it must not shift the report.
+  const out = checkText(stripCode(md)).join("\n");
+  assert.match(out, /^line 7: retired term "chats"/);
+  assert.match(out, /open the chats page/);
+});

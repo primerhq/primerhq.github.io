@@ -47,7 +47,9 @@ export function checkText(text) {
 // are removed before the retired-term scan. Prose and frontmatter are still
 // checked (a term in a frontmatter title still fails).
 export function stripCode(markdown) {
-  let out = markdown.replace(/```[\s\S]*?```/g, "");
+  // Blank a fence's content but keep its newlines, so a hit below the fence
+  // still reports the file's real line number.
+  let out = markdown.replace(/```[\s\S]*?```/g, (m) => m.replace(/[^\n]/g, " "));
   out = out.replace(/``[^`\n]*``/g, "");
   out = out.replace(/`[^`\n]*`/g, "");
   return out;
