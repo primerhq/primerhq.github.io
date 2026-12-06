@@ -7,7 +7,7 @@ Primer is organized around one idea, work that outlives a chat. Its moving parts
 
 ## Sessions
 
-A session is one agent or one graph, working inside a workspace. It has a durable record of who started it, what it is bound to, what it is doing and what it produced. Sessions move between states: running while a turn is in flight, waiting between turns, parked while they hold on a person, an event or a timer, and ended when the work is done. Parking is the core mechanism, and a session can yield mid-turn and resume later, on the same machine, hours or days later, with its state intact.
+A session is one agent or one graph, working inside a workspace. It has a durable record of who started it, what it is bound to, what it is doing and what it produced. Sessions move between states: running while a turn is in flight, waiting between turns, parked while they hold on a person, an event or a timer, and ended when the work is done. Parking is the core mechanism, and a session can yield mid-turn and resume from its stored state, hours or days later.
 
 ## Agents
 
@@ -19,7 +19,7 @@ A graph is a set of nodes and edges that run agents, tools and sub-graphs in ste
 
 ## Workspaces
 
-A workspace is the filesystem and git state that sessions share. It is the place where files live between turns and where shell commands and file tools act. A workspace comes from a provider, a local directory, a Docker container, a Kubernetes pod or a git checkout, and a session created in a workspace inherits its files, its `agents.md` and its environment.
+A workspace is the filesystem and git state that sessions share. It is the place where files live between turns and where shell commands and file tools act. A workspace comes from a provider, a local directory, a Docker container, a Kubernetes pod, and a session created in a workspace inherits its files, its `agents.md` and its environment.
 
 ## Collections
 
