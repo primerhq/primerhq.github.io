@@ -1,0 +1,40 @@
+---
+title: "Deploy Primer with Docker Compose or Kubernetes"
+description: "Bring up the Postgres and primer containers from the repo's compose file, or run the same image on Kubernetes, with the operator notes the code ships with."
+sidebar:
+  order: 15
+---
+
+The repo's `docker-compose.yml` brings up the whole stack, a pgvector Postgres and the primer app built from the repo's `Dockerfile`, and every setting is an environment variable read from a `.env` file next to the compose file:
+
+```
+docker compose up -d
+```
+
+## What the compose file runs
+
+- `postgres`, the `pgvector/pgvector:pg17` image. Credentials come from `PRIMER_DB_USER`, `PRIMER_DB_PASSWORD` and `PRIMER_DB_DATABASE` (each defaults to `primer`), the port from `PRIMER_DB_PORT` (default 5432), and the data lives in the named volume `primer-pgdata`. The init script `docker/postgres/init.sql` creates the `vector` extension once on the first boot, and a `pg_isready` healthcheck gates the app's start.
+- `primer`, built from the repo root with the default of all extras (export `UV_SYNC_EXTRAS` to build a slimmer image). It starts only after Postgres is healthy, connects over the compose network with the `PRIMER_DB__` variables, runs the Postgres scheduler, and binds `0.0.0.0` on port 8765 (the host port behind `PRIMER_PORT`).
+
+Two mounts in the compose file are for development. The `ui/` bind makes JSX and CSS edits reload in the browser without a rebuild, and `brand/` serves the brand kit to the console. For a deployment, drop both and let the image's own `ui/` serve the console.
+
+## The image
+
+The `Dockerfile` builds the app with `uv`, all extras by default. The entrypoint then picks one of two configurations from the environment (see [Production setup](/docs/production/setup/)), the Postgres mode for a real deployment or the standalone embedded-SQLite mode for a throwaway instance. The `HEALTHCHECK` polls `/v1/health`, so the container orchestrators that honor healthchecks see the scheduler's state, not just the port.
+
+## Kubernetes
+
+The image and its environment-variable configuration run on any container runtime, and that is the whole of the Kubernetes story the repo ships. The pinned tree has no Helm chart and no deployment manifests. The Kubernetes code in the repo is the `kubernetes` workspace provider, which runs agent workspaces on a cluster, a different feature from deploying Primer itself.
+
+The comments in `config.example.yaml` carry the operator notes for pods:
+
+- Give the pod a `terminationGracePeriodSeconds` of at least `drain_timeout_seconds` plus 40. A cancelled turn can take up to 30 seconds past the drain timeout to finish, and the default drain timeout is 120.
+- Set `PRIMER_HOST` to `0.0.0.0` in every container.
+- Put the same `PRIMER_ENCRYPTION_KEY` on every pod, the API and each worker, so a sealed value opens in all of them.
+- Run the Postgres scheduler so API pods and worker pods share one pool of work.
+
+A local workspace is locked to one process, so a deployment whose API and worker are separate processes should use the `docker` or `kubernetes` workspace providers. Turning on `local_workspaces.refuse_when_distributed` makes a local workspace creation a 409, and an existing local workspace pauses its sessions (resumable, never lost) until it is migrated.
+
+## Where to go next
+
+[Production setup](/docs/production/setup/) names the database and the values. [Users, access and secrets](/docs/production/access-and-secrets/) is what to do next on a deployment more than one person uses.
