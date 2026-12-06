@@ -1,11 +1,24 @@
 ---
 // The four pillars (docs revamp Task S7, spec 4.1 section 4): the pillar text from spec 3,
 // as the What is Primer page carries it, each with its console screenshot.
-import { Image } from "astro:assets";
+import { getImage } from "astro:assets";
 import pillarSessions from "../../assets/home/pillar-sessions.webp";
 import pillarModels from "../../assets/home/pillar-models.webp";
 import pillarKnowledge from "../../assets/home/pillar-knowledge.webp";
 import pillarPeople from "../../assets/home/pillar-people.webp";
+
+// The grid is two columns at 760px and above (about 466px per image) and one column below
+// (about 300px at a 390px viewport), so the srcSet carries a candidate for both breakpoints;
+// 640 and 960 keep the retina viewports (the Lighthouse mobile run emulates DPR 2) crisp
+// instead of upscaling the 480px candidate.
+const PILLAR_SIZES = "(max-width: 760px) 300px, 466px";
+const PILLAR_WIDTHS = [390, 480, 640, 960];
+const [sessionsImg, modelsImg, knowledgeImg, peopleImg] = await Promise.all([
+  getImage({ src: pillarSessions, widths: PILLAR_WIDTHS, sizes: PILLAR_SIZES }),
+  getImage({ src: pillarModels, widths: PILLAR_WIDTHS, sizes: PILLAR_SIZES }),
+  getImage({ src: pillarKnowledge, widths: PILLAR_WIDTHS, sizes: PILLAR_SIZES }),
+  getImage({ src: pillarPeople, widths: PILLAR_WIDTHS, sizes: PILLAR_SIZES }),
+]);
 ---
 
 <section id="pillars" class="home-section">
@@ -13,22 +26,22 @@ import pillarPeople from "../../assets/home/pillar-people.webp";
   <p class="home-section-lede">An operating system runs your processes, schedules their work, keeps their files and moves messages between them, and lets programs talk to hardware through drivers. Primer does the same for AI agents.</p>
   <div class="home-pillars">
     <div class="home-pillar">
-      <Image src={pillarSessions} alt="The session document with the agent's build summary" width={1280} height={800} loading="lazy" />
+      <img {...sessionsImg.attributes} src={sessionsImg.src} srcset={sessionsImg.srcSet.attribute} alt="The session document with the agent's build summary" />
       <h3>Work that outlives a chat</h3>
       <p>Sessions park and resume; scheduled, delayed, webhook and channel triggers start them; event waits hand work back exactly when it unblocks.</p>
     </div>
     <div class="home-pillar">
-      <Image src={pillarModels} alt="The Agent runtimes providers view with the Claude Code login" width={1280} height={800} loading="lazy" />
+      <img {...modelsImg.attributes} src={modelsImg.src} srcset={modelsImg.srcSet.attribute} alt="The Agent runtimes providers view with the Claude Code login" />
       <h3>Any model, kept in its lane</h3>
       <p>Providers for Anthropic, OpenAI-compatible, Gemini, Ollama, OpenRouter and subscription logins; lean context and compaction so small models do real work.</p>
     </div>
     <div class="home-pillar">
-      <Image src={pillarKnowledge} alt="The collections overlay with the platform wiki" width={1280} height={800} loading="lazy" />
+      <img {...knowledgeImg.attributes} src={knowledgeImg.src} srcset={knowledgeImg.srcSet.attribute} alt="The collections overlay with the platform wiki" />
       <h3>Knowledge agents can use</h3>
       <p>Collections, the wiki, runbooks, git-backed collections and semantic search.</p>
     </div>
     <div class="home-pillar">
-      <Image src={pillarPeople} alt="The question card the agent is asking, with Monday and Friday choices" width={1280} height={800} loading="lazy" />
+      <img {...peopleImg.attributes} src={peopleImg.src} srcset={peopleImg.srcSet.attribute} alt="The question card the agent is asking, with Monday and Friday choices" />
       <h3>People in the loop</h3>
       <p>The console, the canvas, questions, approvals and Stop waiting.</p>
     </div>

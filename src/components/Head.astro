@@ -4,6 +4,7 @@
 // social image or the structured data, so this renders those entries and adds:
 //   - og:image / og:image:width / og:image:height and twitter:image (the 1200 by 630 card in
 //     public/og, which the public/ directory serves as is);
+//   - the favicon link (public/favicon.svg, the brand mark from the social card);
 //   - on docs pages, the TechArticle and BreadcrumbList JSON-LD (the homepage's richer set is
 //     the homepage task's).
 const SITE = "https://primerhq.github.io";
@@ -39,6 +40,7 @@ const breadcrumbList = {
 {head.map(({ tag: Tag, attrs, content }) => (
 	<Tag {...attrs} set:html={content} />
 ))}
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <meta property="og:image" content={SOCIAL_IMAGE} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
