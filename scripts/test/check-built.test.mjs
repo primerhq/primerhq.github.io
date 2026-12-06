@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkPage } from "../check-built.mjs";
+import { checkFile, checkPage } from "../check-built.mjs";
 
 // The page helper assembles the built-page shape check-built.mjs reads: the head (the title, the
 // description, the canonical, the Open Graph and Twitter tags, the JSON-LD scripts) and the body
@@ -66,6 +66,28 @@ test("a description with an apostrophe passes at full length", () => {
     "The page you asked for does not exist. Primer's docs home, guides and reference moved with the 1.0 revamp; the docs index points to every current page.";
   assert.equal(d.length, 151);
   assert.deepEqual(checkPage(page({ description: d })), []);
+});
+test("the docs index page without TechArticle fails", () => {
+  const html = page({ path: "/docs/" }).html.replace(
+    /<script type="application\/ld\+json">[\s\S]*?<\/script>/g,
+    "",
+  );
+  assert.match(checkPage({ path: "/docs/", html }).join("\n"), /TechArticle/);
+});
+test("an image over the 200 KB cap fails", () => {
+  assert.match(checkFile("img.png", 300 * 1024).join("\n"), /max/);
+});
+test("a poster under the 500 KB cap passes", () => {
+  assert.deepEqual(checkFile("media/story-a-poster.webp", 450 * 1024), []);
+});
+test("a poster over the 500 KB cap fails", () => {
+  assert.match(checkFile("media/story-a-poster.webp", 510 * 1024).join("\n"), /max/);
+});
+test("a video over the 4 MB cap fails", () => {
+  assert.match(checkFile("story-a.mp4", 5 * 1024 * 1024).join("\n"), /max/);
+});
+test("a small video passes", () => {
+  assert.deepEqual(checkFile("story-a.mp4", 1024 * 1024), []);
 });
 test("a missing canonical fails", () => {
   const p = page({});

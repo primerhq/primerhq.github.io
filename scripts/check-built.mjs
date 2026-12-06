@@ -138,11 +138,15 @@ function walk(dir, out = []) {
   return out;
 }
 
+// One path convention for every path-keyed rule (homepage, docs pages, the
+// quickstart prompt rule): an index page keeps its trailing slash, so the path
+// is the URL the page serves at (dist/docs/index.html is "/docs/").
 function urlPathFor(distRoot, file) {
   let rel = relative(distRoot, file).split("\\").join("/");
   if (rel.endsWith(".html")) rel = rel.slice(0, -".html".length);
-  if (rel.endsWith("index")) rel = rel.slice(0, -"index".length);
-  return "/" + rel.replace(/\/+$/, "");
+  if (rel === "index") return "/";
+  if (rel.endsWith("/index")) return "/" + rel.slice(0, -"/index".length) + "/";
+  return "/" + rel;
 }
 
 function main() {
