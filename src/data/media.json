@@ -7,8 +7,8 @@
     "height": 600,
     "duration": "PT15.4S",
     "uploadDate": "2026-12-07",
-    "caption": "Set it once. It keeps working. The trigger was fired early for the recording.",
-    "steps": "The ask, then sessions and a daily trigger, then the report arrives.",
+    "caption": "Set it once. It keeps working.",
+    "steps": "The ask, then sessions and a daily trigger, then the report arrives. The trigger was fired early for the recording.",
     "name": "Set it once. It keeps working.",
     "description": "A daily GitHub digest, built by the primer agent from one ask. It stores a digest agent, starts a watch session that re-checks every 30 minutes, and a scheduled trigger starts a fresh digest session every morning at 08:00 UTC."
   },
