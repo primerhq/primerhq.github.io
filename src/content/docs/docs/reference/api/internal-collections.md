@@ -49,7 +49,7 @@ Read the internal collections subsystem config
 
 **Responses**
 
-- `200`: `InternalCollectionsConfig \| InternalCollectionsNotConfigured`
+- `200`: `InternalCollectionsConfig | InternalCollectionsNotConfigured`
 - `404`: `ProblemDetails`
 - `500`: `ProblemDetails`
 - `422`: `HTTPValidationError`
