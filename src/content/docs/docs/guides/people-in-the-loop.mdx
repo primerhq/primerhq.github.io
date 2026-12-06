@@ -1,0 +1,80 @@
+---
+title: "Keep a person in the loop"
+description: "Ask a question, gate a tool call behind an approval, draw a UI on the canvas and wait on a click, or end any park from the Stop waiting bar in the console."
+sidebar:
+  order: 8
+---
+
+Four mechanisms keep a person in the loop. `system__ask_user` asks a question and parks until a person answers, an approval policy gates a tool call behind a decision, the canvas lets an agent draw a UI and wait on a click, and the console's Stop waiting bar ends any park a person wants to end.
+
+## How do I ask a question
+
+`system__ask_user` parks the turn and asks a person. The turn holds no result until the operator answers, the park times out, or the park is cancelled, and while parked the run releases its lease.
+
+- `prompt` carries the question, at most 8000 characters, with newlines preserved.
+- `choices` is 1 to 20 labelled options, each with an optional one-line `description`. `multiple` lets the operator pick any number of them, and `allow_other` (default on) keeps a write-your-own answer alongside.
+- `response_schema` is an optional JSON Schema the answer must satisfy. The server checks the answer when it arrives and shows a violation to the operator with the turn still parked. It is mutually exclusive with `choices`, and a call carrying both is refused before it parks.
+- `timeout_seconds` is an optional per-call limit. Omitted, the park falls back to the global yield cap, 60 minutes by default.
+
+The result is `{response: ...}` on an answer. With `choices`, `response` is `{choices: [...], other: ...}`, the picked labels in the order you listed them plus the operator's own text when they wrote one. A timeout is `{timed_out: true, elapsed_seconds: ...}`, and a cancel is `{cancelled: true, cancel_reason: ..., elapsed_seconds: ...}`.
+
+```json
+{"tool": "system__ask_user", "arguments": {"prompt": "Proceed with the deploy to production?"}}
+```
+
+```json
+{"tool": "system__ask_user", "arguments": {"prompt": "Which colour for the banner?", "choices": [{"label": "Blue"}, {"label": "Green", "description": "matches the site"}], "multiple": false}}
+```
+
+In the console the question shows as a card in the session, the options as radios (checkboxes when `multiple`) and a write-your-own box when `allow_other`. It also goes to the workspace's bound channel, where the operator answers with the option's number, or comma-separated numbers when `multiple`, or with their own text when `allow_other`. Only a person answers. An agent cannot answer for the user, and a peer message is never the answer. Ask once, with the questions that matter, because a chain of small parks reads as noise.
+
+## How do I gate a tool call behind a person
+
+An approval policy gates one concrete tool, named by `toolset_id` and `tool_name`, and the gate is evaluated on every call before the tool dispatches. The verdict is `required` (a person decides every call), a `policy` (Rego rules decide) or `llm` (a judge model decides).
+
+A gated call parks the turn under the tool name `_approval`. Approve runs the tool, and its result is the agent's next answer. Reject, timeout or cancel end the gate as a rejection, and the agent reads a rejection result that carries the reason. A timeout is a rejection, never a silent success, and a message to the parked session does not decide the gate; it waits behind the open turn.
+
+The decision comes from the console Inbox, or from a reply in the bound channel when the gate has no approver restriction. `approvers` narrows who may decide, one of `anyone` (the default), `roles` or `users`, and an admin is admitted whatever the kind. A fresh install ships `required` gates for the platform's own writes, and the policy writes are themselves gated (seeded disabled), so a model cannot remove the gate that protects a write without a person deciding it. One row per tool, and a second row for the same tool is refused.
+
+Create the policy as an admin, then decide the card in the console Inbox when the tool is next called:
+
+```json
+{"tool": "system__create_tool_approval_policy", "arguments": {"entity": {"id": "tap-web", "toolset_id": "web", "tool_name": "http_request", "approval": {"type": "required"}}}}
+```
+
+## How does an agent show a UI and wait on a click
+
+The canvas is its own tab in the console, opened beside the session's transcript. The agent draws on it with `canvas__canvas_apply`, one atomic batch of Canvas Lang statements. If any line is wrong nothing is applied, and every error names its line:
+
+```
+root = Column([pick, go])
+pick = Select("Genre", ["Jazz", "Lo-fi"], "Jazz")
+go = Button("Play")
+```
+
+The element types are `Column`, `Row` and `Card` (containers) and `Divider`, `Text`, `Button`, `Select`, `Image`, `Audio`, `Link` and `Html`. Every element also takes `hidden` and `disabled`, and a disabled container disables everything inside it. `canvas__canvas_get` reads the panel back as an editable program, the user's values marked `# user`, with the events since the last read.
+
+`canvas__canvas_wait` parks the turn until the user acts on the elements you name:
+
+```json
+{"tool": "canvas__canvas_wait", "arguments": {"ids": ["go"]}}
+```
+
+A Button click wakes the wait. A Select change wakes it only when you set `wake=true` on it. The wait returns the matching events with the current values, `{timeout: true}` when nothing ends it (the timed-out park hands the agent the canvas state so it can decide what to do next), or `{ended: 'unanswerable', reason, ids}` when a later write disables or removes the element the wait takes. A wait on an empty canvas, on an element that never sends the waited event, or on a disabled element is refused. The canvas is the session's. Anyone who may read the session may read its canvas, and what the user enters never leaves it.
+
+## How do I end a wait from the console
+
+Every park that is not a human gate draws the Stop waiting bar above the composer. The approval card and the ask_user question have their own decision controls, so the bar covers the rest, an event wait, a sleep, a canvas wait, a trigger or channel subscription.
+
+The bar shows what the park waits on and a countdown to `parked_until`, with a Stop button. The button POSTs the tool-agnostic cancel with the kind of yield the bar was drawn for:
+
+```
+POST /v1/sessions/<session_id>/yields/<tool_call_id>/cancel
+{"expected_tool_name": "system__wait_for_event"}
+```
+
+The turn resumes with an OK tool result, `{cancelled: true, cancel_reason}`, and the agent decides what to do next. A cancel that loses the race to the awaited event reads "Already resumed" in the console, not an error. A viewer below the workspace's decide level sees the bar and its words, but no button.
+
+## Where to go next
+
+[Core concepts](/docs/concepts/) for what a session and a park are. [React to events and webhooks](/docs/guides/events-and-webhooks/) for the event waits this page's Stop bar can end, and [Give agents knowledge](/docs/guides/knowledge/) for what the agents waiting on you read while they wait.
