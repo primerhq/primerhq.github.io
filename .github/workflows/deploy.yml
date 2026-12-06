@@ -1,0 +1,43 @@
+name: Deploy Primer site to GitHub Pages
+
+on:
+  # Trigger the workflow every time a push lands on the main branch.
+  push:
+    branches: [main]
+  # Allows the workflow to run manually from the Actions tab.
+  workflow_dispatch:
+
+# Allow the jobs to clone the repo and create a page deployment.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Cancel in-flight runs when a newer one starts for the same branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v7
+      - name: Install, build and upload the site output
+        uses: withastro/action@v6
+        with:
+          node-version: 24
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
