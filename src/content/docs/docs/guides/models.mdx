@@ -34,7 +34,7 @@ The setup wizard's connect-a-model step offers the API-key providers and the run
 {"tool": "system__create_model_profile", "arguments": {"entity": {"id": "anthropic-1--claude-sonnet", "provider_id": "anthropic-1", "model_name": "claude-sonnet-4-6", "context_length": 200000}}}
 ```
 
-A profile's `context_length` is the ceiling compaction measures against, so set it to the model's real window. `llm_providers__get_llm_provider_model_settings` answers the settings catalogue of a provider's wire before you fill in a profile's `config`, and an `aggregated` profile pools two profiles of the same model across providers, its window the smallest member's.
+A profile's `context_length` is the ceiling compaction measures against, so set it to the model's real window. `llm_providers__get_llm_provider_model_settings` answers the settings catalogue of a provider's wire before you fill in a profile's `config`, and an `aggregated` profile pools at least two profiles across providers, their models need not match, its window the smallest member's.
 
 ## What do the subscription logins need on the host
 
@@ -46,7 +46,7 @@ The three runtimes run on the operator's own plan through a CLI installed and lo
 
 Compaction is a session mechanism. Before the prompt overflows the model's window, the session compacts its own history, summarising the head and keeping the tail, so the turn fits, and the original messages stay in storage with the substitution marked by the `compaction_marker` record. The trigger sits at 90% of the model's context window minus the output reserve by default, and the agent's `compaction_prompt` steers the summariser.
 
-The agent's `soft_compaction` setting lets the model shrink its own context instead of waiting for the hard trigger. Every message of the history gets a stable anchor, and the session offers two tools, `ctx__delete` (drop whole blocks by anchor) and `ctx__replace` (swap a range for a short text), that change only what the model sees. A prompt that still overflows after compaction ends the turn with the 413 that names the fix, compact earlier, give the agent fewer tools, or use a larger-context model.
+The agent's `soft_compaction` setting lets the model shrink its own context instead of waiting for the hard trigger. Every message of the history gets a stable anchor, and the session offers two tools, `ctx__delete` (drop whole blocks by anchor) and `ctx__replace` (swap a range for a short text), that change only what the model sees. A prompt that still overflows after compaction ends the turn with the 413 that names the fix, lower `max_output_tokens` or use a model with a larger window, because the fixed part, the system prompt plus the tool schemas, already fills it.
 
 ## Where to go next
 

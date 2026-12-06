@@ -19,7 +19,7 @@ The channel provider a room belongs to holds the platform's credentials. Slack w
 
 ## How do I register a provider and a room
 
-In the console, the channel providers page opens a form per platform, and the channels page lists the saved rooms with a create form that asks which provider the room belongs to. The bot hears the room from the moment the row is saved, and the room's config holds an enabled switch, which keeps session-starting bindings out when it is off.
+In the console, the channel providers page opens a form per platform, and the channels page lists the saved rooms with a create form that asks which provider the room belongs to. The room's config holds an enabled switch that defaults to off, and a room that is off gets no listener and its session-starting bindings do not fire, so the example room hears nothing and starts no session until the switch is on.
 
 The equivalent tool calls register the integration, then the room it serves.
 
@@ -34,7 +34,7 @@ The equivalent tool calls register the integration, then the room it serves.
 
 A binding is a subscription on a `channel` trigger. It holds an `event_matcher` (which messages), a `config` (the action) and a `payload_template` (the message the session receives, `{{ event.text }}` for the text alone). The actions are, a new agent session in a named workspace, a new graph session, or the message into a session that already runs.
 
-The first session a binding starts is mapped to the message's conversation, its platform thread or, for a DM, its sender, and later messages there go to that session. The trigger's `interactive` flag (default `true`) posts each turn's answer back, and with it off, only the session's questions and approvals come back.
+The first session a binding starts is mapped to the message's conversation, its platform thread or, for a DM, its sender, and later messages there go to that session. The trigger's `interactive` flag (default `true`) posts each turn's answer back, and with it off, only the session's questions, approvals and updates come back.
 
 ```
 {"tool": "system__create_channel_binding", "arguments": {"trigger_id": "tr-ops", "event_matcher": {"event_type": "message.posted", "mentions_bot": true}, "config": {"kind": "agent_fresh_session", "workspace_id": "invoice-parser", "agent_id": "primer"}, "payload_template": "{{ event.text }}"}}
