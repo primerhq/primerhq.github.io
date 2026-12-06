@@ -11,13 +11,13 @@ A scheduled trigger is how work keeps running after you close the console. It fi
 
 The ask below is a real task given to the primer agent in the console. It asks for a daily digest at a fixed time, with an immediate alert on breakage, and it names the shape it wants, a digest session, a watch session and a scheduled trigger.
 
-> Set up a daily GitHub digest. Every morning at 08:00 UTC, check https://www.githubstatus.com and the open issues of the GitHub repo primerhq/primer, and write me a short digest of what changed (one line of 'all quiet' is fine when nothing is worth reporting). If GitHub is down, or a new issue looks urgent, alert me right away instead of waiting for the digest. Post the digest and any alert as the session's final answer in the console (no channel). Build this as sessions plus a scheduled trigger: a digest session and a watch session, with a scheduled trigger that runs the digest every day at 08:00 UTC, in a fresh session each time it fires.
+> Set up a daily GitHub digest. Every morning at 08:00 UTC, check https://www.githubstatus.com and the open issues of the GitHub repo primerhq/primer, and write me a short digest: GitHub's current status from githubstatus.com and the five newest open issues of primerhq/primer, one line each (title and link). If GitHub is down, or a new issue looks urgent, alert me right away instead of waiting for the digest. Post the digest and any alert as the session's final answer in the console (no channel). Build this as sessions plus a scheduled trigger: a digest session and a watch session, with a scheduled trigger that runs the digest every day at 08:00 UTC, in a fresh session each time it fires.
 
 ## What the agent builds
 
-On a real run against a real model, the agent stores an agent with two modes in a workspace of its own. The digest mode compares the sources against the last seen state and ends with a short digest, or one line of "All quiet." when nothing changed. The watch mode checks the sources on a timer.
+On a real run against a real model, the agent stores two agents in a workspace of its own. The digest agent reads githubstatus.com and the open issues of primerhq/primer, and ends with GitHub's current status and the five newest open issues, one line each with title and link, and an alert at the top when a source is down or an issue looks urgent. The watch agent checks githubstatus.com and the issues created in the last two hours, and ends each check with an alert or a line of `OK: no alert`.
 
-The watch session parks between checks. It yields to a sleep timer after each cycle and re-checks every 30 minutes, and it calls `misc__inform_user` right away when a source is down or an item looks urgent, so an alert does not wait for the next digest.
+During the setup the agent runs the watch once as an autonomous check, and the check's session ends with its verdict. Nothing schedules the watch yet, and the agent offers a second trigger for it if the owner wants the watch on a clock.
 
 The scheduled trigger carries the clock. Its config has `kind` set to `scheduled`, a five-field `cron`, a `timezone` and a `catchup`, and a subscription of kind `agent_fresh_session` starts a fresh session of the digest agent on every fire. The rendered payload is the session's first message, the session runs its turn and ends, and the digest lands as the session's final answer in the console.
 
@@ -52,7 +52,7 @@ Create the trigger with `trigger__create`:
 Bind the fresh-session subscription with `trigger__create_subscription`:
 
 ```json
-{"tool": "trigger__create_subscription", "arguments": {"trigger_id": "<trigger id>", "config": {"kind": "agent_fresh_session", "workspace_id": "<workspace id>", "agent_id": "github-digest"}, "payload_template": "Run the digest. Check the sources against the last seen state and end with the digest as your final answer.", "parallelism": "skip"}}
+{"tool": "trigger__create_subscription", "arguments": {"trigger_id": "<trigger id>", "config": {"kind": "agent_fresh_session", "workspace_id": "<workspace id>", "agent_id": "github-digest"}, "payload_template": "Write the daily GitHub digest. This fire ran at {{ fired_at }}. Give GitHub's current status from githubstatus.com and the five newest open issues of primerhq/primer, one line each (title and link). Alert at the top if GitHub is down or an issue looks urgent. Your final answer is the digest.", "parallelism": "skip"}}
 ```
 
 Test it with `trigger__fire_now` and the trigger's `id`:
