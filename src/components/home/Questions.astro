@@ -1,0 +1,34 @@
+---
+// Questions (docs revamp Task S7, spec 4.1 section 8): plain answers under question
+// headings, answered with facts the docs pages on the base carry, no new claims.
+---
+
+<section id="questions" class="home-section">
+  <h2>Questions</h2>
+  <div class="home-questions">
+    <div>
+      <h3>What is Primer?</h3>
+      <p>Primer is the self-hosted operating system for AI agents, built for long-horizon, always-on work. Agents run as sessions in real workspaces, wait on people and events, and pick up where they left off, for hours, days or indefinitely. On the models you choose, on your own machines.</p>
+    </div>
+    <div>
+      <h3>How is it different from an agent framework?</h3>
+      <p>A framework is a library whose agent runs inside your program's turn. Primer is the running system around the work, keeping the sessions, the scheduler, the data and the tools as a server, so the work outlives any one program and resumes from its stored state, hours or days later.</p>
+    </div>
+    <div>
+      <h3>Which models does it run?</h3>
+      <p>Whichever you register. API-key providers for OpenAI-compatible endpoints, Anthropic, Gemini and OpenRouter work out of the box; local runtimes such as Ollama or LM Studio work over their OpenAI-compatible endpoint; subscription logins such as Claude Code work with a CLI logged in on the host.</p>
+    </div>
+    <div>
+      <h3>Does anything leave my machine?</h3>
+      <p>Primer runs on your own machines, and its data stays in its own store, the embedded SQLite file or the Postgres you configure. The model calls it makes go to the provider you connect, and the providers are endpoints you register yourself.</p>
+    </div>
+    <div>
+      <h3>How do I run it in production?</h3>
+      <p>One process serves the API and the in-process worker pool on an embedded SQLite store, and the install page covers Docker, pipx and source, with the health check that proves a server is up. When you configure it, the store becomes Postgres instead.</p>
+    </div>
+    <div>
+      <h3>What does it cost?</h3>
+      <p>The software is open source under the Apache 2.0 license, free to self-host. You provide the machines it runs on and the model provider it calls.</p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,51 @@
+---
+title: "Channels: Slack, Telegram and Discord rooms"
+description: "A channel room on Slack, Telegram or Discord, with the provider it belongs to, routes each message to agent work through a trigger and a binding."
+sidebar:
+  order: 11
+---
+
+A channel is one room on a messaging platform, a Slack channel, a Telegram group or DM, or a Discord channel, and the bot hears and posts only in rooms that have one. A message in a registered room becomes a channel event, and a binding on a channel trigger routes it to agent work.
+
+## What do I install
+
+The `channels` extra adds the Slack, Telegram and Discord backends, and the install page tables it with the rest.
+
+```
+pipx install "primer-ai[channels]"
+```
+
+The channel provider a room belongs to holds the platform's credentials. Slack wants its app tokens (the `xapp-` app token and the `xoxb-` bot token), Telegram its bot token, and Discord its bot token. Creating or changing a provider needs an admin, and a room names that provider plus its platform room id.
+
+## How do I register a provider and a room
+
+In the console, the channel providers page opens a form per platform, and the channels page lists the saved rooms with a create form that asks which provider the room belongs to. The room's config holds an enabled switch that defaults to off, and a room that is off gets no listener and its session-starting bindings do not fire, so the example room hears nothing and starts no session until the switch is on.
+
+The equivalent tool calls register the integration, then the room it serves.
+
+```
+{"tool": "system__create_channel_provider", "arguments": {"entity": {"id": "slack-1", "provider": "slack", "config": {"app_token": "xapp-REPLACE", "bot_token": "xoxb-REPLACE"}}}}
+{"tool": "system__create_channel", "arguments": {"entity": {"provider_id": "slack-1", "provider": "slack", "external_id": "C024REPLACE", "label": "Ops"}}}
+```
+
+`system__list_channels` and `system__find_channels` browse the saved rooms, and `system__update_channel` and `system__delete_channel` change or remove one.
+
+## How does a message reach an agent
+
+A binding is a subscription on a `channel` trigger. It holds an `event_matcher` (which messages), a `config` (the action) and a `payload_template` (the message the session receives, `{{ event.text }}` for the text alone). The actions are, a new agent session in a named workspace, a new graph session, or the message into a session that already runs.
+
+The first session a binding starts is mapped to the message's conversation, its platform thread or, for a DM, its sender, and later messages there go to that session. The trigger's `interactive` flag (default `true`) posts each turn's answer back, and with it off, only the session's questions, approvals and updates come back.
+
+```
+{"tool": "system__create_channel_binding", "arguments": {"trigger_id": "tr-ops", "event_matcher": {"event_type": "message.posted", "mentions_bot": true}, "config": {"kind": "agent_fresh_session", "workspace_id": "invoice-parser", "agent_id": "primer"}, "payload_template": "{{ event.text }}"}}
+```
+
+`system__list_channel_bindings` reads a trigger's bindings, and `system__delete_channel_binding` removes one.
+
+## Where do the answers go
+
+A session posts its questions and approvals back to the room through the workspace's reply binding, and `system__set_reply_binding` points it at a channel for that workspace. The session a binding starts is autonomous, each such session ends when its turn finishes cleanly, and a later message in its conversation reopens it.
+
+## Where to go next
+
+The [workspaces guide](/docs/guides/workspaces/) covers the work the binding starts, the [MCP guide](/docs/guides/mcp/) the other way in and out, and [Core concepts](/docs/concepts/) the short version of triggers and bindings.

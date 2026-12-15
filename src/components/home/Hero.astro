@@ -1,0 +1,23 @@
+---
+// The hero (docs revamp Task S7, spec 4.1 section 2): the category line as the one H1, the
+// definition and the pitch verbatim from spec 3, the two calls, and the two stories side by
+// side (A first). The captions and steps come from src/data/media.json.
+import StoryVideo from "./StoryVideo.astro";
+import media from "../../data/media.json";
+
+const a = media["story-a"];
+const b = media["story-b"];
+---
+
+<section class="home-hero">
+  <h1>The self-hosted operating system for AI agents</h1>
+  <p class="home-pitch">For long-horizon, always-on work. Agents run as sessions in real workspaces, wait on people and events, and pick up where they left off, for hours, days or indefinitely. On the models you choose, on your own machines.</p>
+  <div class="home-cta">
+    <a class="home-btn home-btn-primary" href="#quickstart">Get running in 5 minutes</a>
+    <a class="home-btn home-btn-ghost" href="https://github.com/primerhq/primer">Star on GitHub</a>
+  </div>
+  <div class="home-stories">
+    <StoryVideo name="story-a" caption={a.caption} steps={a.steps} />
+    <StoryVideo name="story-b" caption={b.caption} steps={b.steps} />
+  </div>
+</section>

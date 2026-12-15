@@ -1,0 +1,186 @@
+---
+// The Primer 1.0 homepage (docs revamp Task S7, spec 4.1 sections in order): nav, hero with
+// the two stories side by side, the five-minute quickstart, the four pillars, the OS table,
+// the use-case cards, yours end to end, the questions, and the closing call. Structured data
+// per spec 6, verified facts only. The VideoObject entries read src/data/media.json, the
+// single source the lead fills in when the final clips are cut.
+import "../styles/home.css";
+import Hero from "../components/home/Hero.astro";
+import Quickstart from "../components/home/Quickstart.astro";
+import Pillars from "../components/home/Pillars.astro";
+import OsMap from "../components/home/OsMap.astro";
+import UseCases from "../components/home/UseCases.astro";
+import Questions from "../components/home/Questions.astro";
+import media from "../data/media.json";
+
+const SITE = "https://primerhq.github.io";
+const REPO = "https://github.com/primerhq/primer";
+const TITLE = "Primer: the self-hosted operating system for AI agents";
+const DESCRIPTION = "For long-horizon, always-on work. Agents run as sessions in real workspaces, wait on people and events, and pick up where they left off.";
+
+const videoObject = (name: string) => {
+  const m = media[name];
+  return {
+    "@type": "VideoObject",
+    name: m.name,
+    description: m.description,
+    contentUrl: [`${SITE}${m.mp4}`, `${SITE}${m.webm}`],
+    thumbnailUrl: `${SITE}${m.poster}`,
+    duration: m.duration,
+    uploadDate: m.uploadDate,
+    width: m.width,
+    height: m.height
+  };
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      name: "Primer",
+      url: SITE,
+      logo: `${SITE}/og/primer-card.png`
+    },
+    {
+      "@type": "WebSite",
+      name: "Primer",
+      url: SITE,
+      description: DESCRIPTION
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Primer",
+      description: DESCRIPTION,
+      url: SITE,
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Docker, pipx, or Python 3.12 or newer from source",
+      license: "https://www.apache.org/licenses/LICENSE-2.0",
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD"
+      }
+    },
+    videoObject("story-a"),
+    videoObject("story-b")
+  ]
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>{TITLE}</title>
+    <meta name="description" content={DESCRIPTION} />
+    <link rel="canonical" href={`${SITE}/`} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={TITLE} />
+    <meta property="og:description" content={DESCRIPTION} />
+    <meta property="og:url" content={`${SITE}/`} />
+    <meta property="og:image" content={`${SITE}/og/primer-card.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={TITLE} />
+    <meta name="twitter:description" content={DESCRIPTION} />
+    <meta name="twitter:image" content={`${SITE}/og/primer-card.png`} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script>
+      // The Starlight theme bootstrap (same key and fallback as the docs pages): a stored
+      // choice, then the system preference, dark as the default, so the homepage matches.
+      (() => {
+        const stored = typeof localStorage !== "undefined" && localStorage.getItem("starlight-theme");
+        const theme = stored || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+      })();
+    </script>
+  </head>
+  <body class="home">
+    <nav class="home-nav" aria-label="Main">
+      <a class="home-wordmark" href="/">Primer</a>
+      <div class="home-nav-links">
+        <a href="/docs/">Docs</a>
+        <a href="#use-cases">Use cases</a>
+        <a href={REPO}>GitHub</a>
+      </div>
+      <a class="home-btn home-btn-primary home-nav-cta" href="/docs/quickstart/">Get started</a>
+    </nav>
+
+    <Hero />
+    <Quickstart />
+    <Pillars />
+    <OsMap />
+    <UseCases />
+
+    <section id="yours" class="home-section">
+      <h2>Yours, end to end</h2>
+      <ul class="home-yours">
+        <li>
+          <strong>Self-hosted.</strong> One process on your own machines, the API and the worker pool inside it, on the embedded SQLite store or on Postgres when you configure it.
+        </li>
+        <li>
+          <strong>Apache 2.0.</strong> The platform is open source under the Apache 2.0 license.
+        </li>
+        <li>
+          <strong>Any model.</strong> Run one agent on a large model and another on a small one, and move work between them without rewriting the agent.
+        </li>
+        <li>
+          <strong>MCP in and out.</strong> MCP toolsets connect external servers, and Primer serves its own tools as an MCP server.
+        </li>
+        <li>
+          <strong>Postgres for production.</strong> The embedded store for a single server, Postgres when the deployment needs it.
+        </li>
+      </ul>
+    </section>
+
+    <Questions />
+
+    <section class="home-close">
+      <h2>Give an agent something that takes a week.</h2>
+      <a class="home-btn home-btn-primary" href="/docs/quickstart/">Get started</a>
+    </section>
+
+    <footer class="home-footer">
+      <p>
+        Primer is open source under the Apache 2.0 license. <a href={REPO}>Source code</a> and <a href="/docs/">documentation</a>.
+      </p>
+    </footer>
+
+    <script>
+      // Copy buttons copy the bare command (no "$ " prompt, Review Focus 5), and under
+      // prefers-reduced-motion the hero videos pause on their posters with their controls
+      // shown (spec 5, Review Focus 2).
+      const setCopied = (btn) => {
+        btn.textContent = "Copied";
+        setTimeout(() => (btn.textContent = "Copy"), 1600);
+      };
+      for (const btn of document.querySelectorAll("button[data-copy]")) {
+        btn.addEventListener("click", () => {
+          navigator.clipboard
+            .writeText(btn.getAttribute("data-copy"))
+            .then(() => setCopied(btn))
+            .catch(() => (btn.textContent = "Copy failed"));
+        });
+      }
+      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      const applyMotion = () => {
+        for (const v of document.querySelectorAll(".home-video")) {
+          if (reduceMotion.matches) {
+            v.pause();
+            v.removeAttribute("autoplay");
+            v.controls = true;
+          } else {
+            v.controls = false;
+          }
+        }
+      };
+      reduceMotion.addEventListener("change", applyMotion);
+      applyMotion();
+    </script>
+  </body>
+</html>

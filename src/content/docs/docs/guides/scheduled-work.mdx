@@ -1,0 +1,74 @@
+---
+title: "Run work on a schedule"
+description: "Ask the primer agent for long-running work and it builds an agent, a watch session and a scheduled trigger that starts a fresh session on every fire."
+sidebar:
+  order: 5
+---
+
+A scheduled trigger is how work keeps running after you close the console. It fires on a cron clock, and its subscription starts a fresh session on every fire, so each run starts from a clean state and leaves its result in the transcript. Ask the primer agent for long-running work in plain language, and it builds the agent, the workspace, the watch session and the trigger for you.
+
+## Ask the primer agent for long-running work
+
+The ask below is a real task given to the primer agent in the console. It asks for a daily digest at a fixed time, with an immediate alert on breakage, and it names the shape it wants, a digest session, a watch session and a scheduled trigger.
+
+> Set up a daily GitHub digest. Every morning at 08:00 UTC, check https://www.githubstatus.com and the open issues of the GitHub repo primerhq/primer, and write me a short digest: GitHub's current status from githubstatus.com and the five newest open issues of primerhq/primer, one line each (title and link). If GitHub is down, or a new issue looks urgent, alert me right away instead of waiting for the digest. Post the digest and any alert as the session's final answer in the console (no channel). Build this as sessions plus a scheduled trigger: a digest session and a watch session, with a scheduled trigger that runs the digest every day at 08:00 UTC, in a fresh session each time it fires.
+
+## What the agent builds
+
+On a real run against a real model, the agent stores two agents in a workspace of its own. The digest agent reads githubstatus.com and the open issues of primerhq/primer, and ends with GitHub's current status and the five newest open issues, one line each with title and link, and an alert at the top when a source is down or an issue looks urgent. The watch agent checks githubstatus.com and the issues created in the last two hours, and ends each check with an alert or a line of `OK: no alert`.
+
+During the setup the agent runs the watch once as an autonomous check, and the check's session ends with its verdict. Nothing schedules the watch yet, and the agent offers a second trigger for it if the owner wants the watch on a clock.
+
+The scheduled trigger carries the clock. Its config has `kind` set to `scheduled`, a five-field `cron`, a `timezone` and a `catchup`, and a subscription of kind `agent_fresh_session` starts a fresh session of the digest agent on every fire. The rendered payload is the session's first message, the session runs its turn and ends, and the digest lands as the session's final answer in the console.
+
+## The scheduled trigger config
+
+- `cron` is five fields, minute, hour, day of month, month and day of week, and `0 8 * * *` is 08:00 every day.
+- `timezone` is an IANA name, default `UTC`. A time without a zone is read as UTC, so name the zone you mean.
+- `catchup` says what a missed tick does after downtime. `none` skips it, `one` fires the most recent one and `all` fires each, at most 64, oldest first. The default is `one`.
+
+The row shows `next_fire_at`, the next fire on the clock, and it is `null` while the trigger is disabled. `last_fired_at` and `last_fire_error` read the latest delivery, and a clean fire clears the error.
+
+A fire starts one session per enabled subscription. The subscription's `parallelism` is `skip` (the default) or `queue`. With `skip`, a fire starts nothing while a session this subscription started is still at work, and with `queue` every fire starts one.
+
+## In the console
+
+The triggers view lists every trigger with its next fire and an enabled or disabled pill per row.
+
+- **See the next fire.** The Next fire column shows the next tick of the schedule in relative time.
+- **Fire it now.** The row's Fire now button runs the dispatch at once, outside the schedule, and the fresh session appears in the workspace's session list.
+- **Read the result.** Open the fired session, and its transcript ends with the digest as the session's final answer.
+- **Pause it.** Open the trigger's edit dialog and switch Enabled off. A disabled trigger keeps its subscriptions, and `next_fire_at` reads `null`.
+- **Remove it.** The row's Delete button removes the trigger and every subscription of it.
+
+## The equivalent tool calls
+
+Create the trigger with `trigger__create`:
+
+```json
+{"tool": "trigger__create", "arguments": {"slug": "github-digest-daily", "name": "GitHub digest daily 08:00 UTC", "config": {"kind": "scheduled", "cron": "0 8 * * *", "timezone": "UTC", "catchup": "none"}}}
+```
+
+Bind the fresh-session subscription with `trigger__create_subscription`:
+
+```json
+{"tool": "trigger__create_subscription", "arguments": {"trigger_id": "<trigger id>", "config": {"kind": "agent_fresh_session", "workspace_id": "<workspace id>", "agent_id": "github-digest"}, "payload_template": "Write the daily GitHub digest. This fire ran at {{ fired_at }}. Give GitHub's current status from githubstatus.com and the five newest open issues of primerhq/primer, one line each (title and link). Alert at the top if GitHub is down or an issue looks urgent. Your final answer is the digest.", "parallelism": "skip"}}
+```
+
+Test it with `trigger__fire_now` and the trigger's `id`:
+
+```json
+{"tool": "trigger__fire_now", "arguments": {"id": "<trigger id>"}}
+```
+
+Pause it with `trigger__update`:
+
+```json
+{"tool": "trigger__update", "arguments": {"id": "<trigger id>", "enabled": false}}
+```
+
+A fire now answers one result per enabled subscription, and each result's `artefact_id` names the session the fire started. The trigger row then reads the fire in `last_fired_at`.
+
+## Where to go next
+
+[Agents that check each other](/docs/guides/agents-that-check-each-other/) is the same pattern with a critic in the loop. [React to events and webhooks](/docs/guides/events-and-webhooks/) covers the other trigger kinds, and [Core concepts](/docs/concepts/) defines every part named on this page.

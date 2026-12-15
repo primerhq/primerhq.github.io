@@ -1,0 +1,49 @@
+---
+// The Starlight head override (docs revamp Task S1). Starlight's computed head already carries
+// the title, the description, the canonical and the Open Graph basics; it does not emit the
+// social image or the structured data, so this renders those entries and adds:
+//   - og:image / og:image:width / og:image:height and twitter:image (the 1200 by 630 card in
+//     public/og, which the public/ directory serves as is);
+//   - the favicon link (public/favicon.svg, the brand mark from the social card);
+//   - on docs pages, the TechArticle and BreadcrumbList JSON-LD (the homepage's richer set is
+//     the homepage task's).
+const SITE = "https://primerhq.github.io";
+const SOCIAL_IMAGE = `${SITE}/og/primer-card.png`;
+
+const { head, entry, lastUpdated } = Astro.locals.starlightRoute;
+const slug = entry?.id ?? "";
+const urlPath = slug ? `/${slug.replace(/\/?index$/, "")}/` : "/";
+const title = entry?.data?.title ?? "";
+const description = entry?.data?.description ?? "";
+const updated = typeof lastUpdated === "function" ? lastUpdated() : lastUpdated;
+const isDocsPage = urlPath.startsWith("/docs/");
+
+const techArticle = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: title,
+  description,
+  url: `${SITE}${urlPath}`,
+  ...(updated ? { dateModified: new Date(updated).toISOString() } : {}),
+};
+const breadcrumbList = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { position: 1, name: "Primer", item: SITE },
+    ...(urlPath !== "/docs/" ? [{ position: 2, name: "Docs", item: `${SITE}/docs/` }] : []),
+    { position: urlPath === "/docs/" ? 2 : 3, name: title, item: `${SITE}${urlPath}` },
+  ],
+};
+---
+
+{head.map(({ tag: Tag, attrs, content }) => (
+	<Tag {...attrs} set:html={content} />
+))}
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta property="og:image" content={SOCIAL_IMAGE} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:image" content={SOCIAL_IMAGE} />
+{isDocsPage && <script type="application/ld+json" set:html={JSON.stringify(techArticle)} />}
+{isDocsPage && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbList)} />}

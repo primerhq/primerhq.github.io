@@ -1,0 +1,53 @@
+---
+title: "Models: every provider kind and what it needs"
+description: "The nine LLM provider kinds, the subscription logins that need a CLI on the worker host, and how context length and compaction keep work inside the window."
+sidebar:
+  order: 13
+---
+
+A model provider is the model server, or the logged-in CLI, that agents talk through, and agents bind to model profiles, one per model, never to a provider alone. The pinned release ships nine provider kinds, and the console's setup wizard creates the first one.
+
+## Which provider kinds are there
+
+`GET /v1/llm_providers/_types` answers the console's provider forms with one entry per kind, and each config must match its kind.
+
+| Provider | What the config takes |
+| --- | --- |
+| `openresponses` | the OpenAI Responses wire. A `url`, an optional `api_key` and a `flavor` (`openai`, `lmstudio`, `vllm`, `strata` or `other`) |
+| `openchat` | the OpenAI-compatible Chat Completions wire. A `url`, an optional `api_key` and the same flavors plus `ollama` |
+| `anthropic` | an optional `api_key` |
+| `gemini` | an optional `api_key` |
+| `ollama` | a `url` and an optional `api_key` |
+| `openrouter` | a required `api_key`, its base URL fixed |
+| `claude_code` | the `claude` CLI logged in on the worker host. A `binary_path` and an optional `pass_env` list |
+| `codex` | the `codex` CLI (0.171.0 or newer) logged in. A `binary_path`, an optional `codex_home` and a `pass_env` list |
+| `antigravity` | the `agy` CLI (1.5.0 or newer) signed in. A `binary_path`, an optional `gemini_home` and a `pass_env` list |
+
+Every row needs `limits.max_concurrency`, and a single-slot server such as LM Studio wants 1. The row does not carry its models, what a provider serves is the set of profiles that point at it.
+
+## How do I connect one
+
+The setup wizard's connect-a-model step offers the API-key providers and the runtimes, and an API-key provider works out of the box. The wizard probes it for the models it serves before it creates the first profile, and `system__fetch_llm_provider_models` runs the same probe on a saved row.
+
+```
+{"tool": "system__create_llm_provider", "arguments": {"entity": {"id": "anthropic-1", "provider": "anthropic", "config": {"api_key": "sk-ant-REPLACE"}, "limits": {"max_concurrency": 4}}}}
+{"tool": "system__create_model_profile", "arguments": {"entity": {"id": "anthropic-1--claude-sonnet", "provider_id": "anthropic-1", "model_name": "claude-sonnet-4-6", "context_length": 200000}}}
+```
+
+A profile's `context_length` is the ceiling compaction measures against, so set it to the model's real window. `llm_providers__get_llm_provider_model_settings` answers the settings catalogue of a provider's wire before you fill in a profile's `config`, and an `aggregated` profile pools at least two profiles across providers, their models need not match, its window the smallest member's.
+
+## What do the subscription logins need on the host
+
+The three runtimes run on the operator's own plan through a CLI installed and logged in, under the user that runs primer, on every worker host. `claude_code` drives the `claude` CLI (log in once), `codex` drives the `codex` CLI (`codex login`, 0.171.0 or newer), and `antigravity` drives the `agy` CLI (signed in, 1.5.0 or newer). None of the configs carries a credential, and the CLI's login on the host is the credential. Primer keeps the system prompt, the conversation and every tool call, and the CLI contributes the model call only.
+
+`llm_providers__get_llm_provider_runtime_status` checks the host that serves the call, installed, version, logged in and meets minimum, and never returns account details. The models a runtime serves are the CLI's own, the aliases `sonnet`, `opus` and `haiku` for `claude_code`, the app-server's model list for `codex`, and the `agy models` table for `antigravity`, whose profiles need their `context_length` set by hand.
+
+## How do small models fit long work
+
+Compaction is a session mechanism. Before the prompt overflows the model's window, the session compacts its own history, summarising the head and keeping the tail, so the turn fits, and the original messages stay in storage with the substitution marked by the `compaction_marker` record. The trigger sits at 90% of the model's context window minus the output reserve by default, and the agent's `compaction_prompt` steers the summariser.
+
+The agent's `soft_compaction` setting lets the model shrink its own context instead of waiting for the hard trigger. Every message of the history gets a stable anchor, and the session offers two tools, `ctx__delete` (drop whole blocks by anchor) and `ctx__replace` (swap a range for a short text), that change only what the model sees. A prompt that still overflows after compaction ends the turn with the 413 that names the fix, lower `max_output_tokens` or use a model with a larger window, because the fixed part, the system prompt plus the tool schemas, already fills it.
+
+## Where to go next
+
+The [MCP guide](/docs/guides/mcp/) covers the tools those models serve, the [install page](/docs/install/) the first-run wizard again, and [Core concepts](/docs/concepts/) the short version of providers and profiles.

@@ -1,0 +1,50 @@
+---
+title: "Workspaces: local, Docker, Kubernetes and git"
+description: "A workspace is the files and git state its sessions share. It is built from a template on a local, Docker or Kubernetes provider, and it outlives its sessions."
+sidebar:
+  order: 10
+---
+
+A workspace is the filesystem and git state that sessions share, and every session runs inside exactly one of them. It is built from a stored template on a registered provider, it outlives the sessions in it, and the agent in a session reads, writes and runs commands against its files without asking.
+
+## What a workspace is
+
+A workspace is a folder of files plus a git repository of state. One workspace can host many sessions, one after another or at the same time, and a session created in it inherits its files, its `agents.md` and its environment. The runtime keeps two trees inside it, `.state/` (the git repository of session state) and `.tmp/` (scratch), and both stay out of the agent's way.
+
+Every session has seven file and shell tools bound to its own workspace, `workspace__ls`, `workspace__read`, `workspace__write`, `workspace__edit`, `workspace__glob`, `workspace__grep` and `workspace__exec`. They take no workspace id and every path is relative to the workspace root, so a path that would resolve outside it is a `bad-request`.
+
+## Which backend builds it
+
+A workspace provider is the compute backend workspaces are built on, and a template points at one by id. The pinned release ships three kinds, and the console lists the saved providers with a create form per kind.
+
+| Provider | What the config holds |
+| --- | --- |
+| `local` | `root_path` (default `~/.primer/workspaces`). Each workspace gets its own folder under it on the server |
+| `container` | `runtime` (`docker`, `podman` or `containerd`) plus a `connection`, a socket path or a remote URL. The `docker` extra |
+| `kubernetes` | a `connection` and the `namespace` the pod and its volume run in. The `kubernetes` extra |
+
+Registering or deleting a provider needs an admin, because the row holds its connection. `workspaces__list_workspace_providers` and `workspaces__list_workspace_provider_choices` browse what a template can build on.
+
+## How do I create one
+
+In the console, the workspaces page lists the live workspaces, and the create form asks for the template and an optional id. The id is a DNS label when you give one, and the platform picks it otherwise. The provider comes from the template, so you never name it here.
+
+The equivalent tool call names the template and, optionally, the id and the per-workspace overrides (extra files, env additions):
+
+```
+{"tool": "workspaces__create_workspace", "arguments": {"template_id": "local-default", "id": "invoice-parser"}}
+```
+
+`workspaces__list_workspaces` and `workspaces__get_workspace` look them up, and `workspaces__delete_workspace` destroys one with its files and ends every session in it.
+
+## What is the git state layer
+
+Every workspace keeps its session state in the `.state` repository, and each session operation lands as a commit tagged with trailers, the `workspace_id`, `session_id`, `agent_id`, the operation and the tool call. Read it with `workspaces__get_workspace_log`, which answers the newest commits with their parsed trailers, or in a local workspace with plain git tooling, `git log --grep='X-Primer-Session: <id>'`. The log covers the platform's state commits, not your project's own git history, and the console's file view reads the same commits with their patches.
+
+## How do I read and write files from outside
+
+Six `workspaces__*` tools reach a workspace's files from outside its sessions, `workspaces__list_workspace_files`, `workspaces__get_workspace_file_info`, `workspaces__read_workspace_file` (pass `"encoding": "base64"` for a binary file), `workspaces__write_workspace_file`, `workspaces__delete_workspace_file` and the log reader. Reading needs `read` on the workspace, writing needs `full`, and a workspace you hold no access to answers `not-found`, exactly like one that does not exist.
+
+## Where to go next
+
+The [channels guide](/docs/guides/channels/) shows the rooms that start work in a workspace, the [MCP guide](/docs/guides/mcp/) the tools that reach it from outside, and [Core concepts](/docs/concepts/) the short version of the moving parts.

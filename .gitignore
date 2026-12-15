@@ -1,5 +1,9 @@
+# Node
+node_modules/
+dist/
+.astro/
 
-# Python build cache
+# Python build cache, kept from the retired generator
 __pycache__/
 
 # Design specs and plans stay local; never commit them.

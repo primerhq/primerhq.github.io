@@ -1,0 +1,31 @@
+---
+// One hero story (docs revamp Task S7): a muted looping clip with its poster frame, the
+// story caption with the "sped up" note, and the one-line summary of its steps. The clip
+// values come from src/data/media.json, the single source the lead fills in when the final
+// clips are cut.
+import media from "../../data/media.json";
+
+const { name, caption, steps } = Astro.props;
+const m = media[name];
+---
+
+<figure class="home-story">
+  <video
+    class="home-video"
+    width={m.width}
+    height={m.height}
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="metadata"
+    poster={m.poster}
+  >
+    <source src={m.mp4} type="video/mp4" />
+    <source src={m.webm} type="video/webm" />
+  </video>
+  <figcaption>
+    <span class="home-story-title">{caption}<span class="home-sped-up">Sped up</span></span>
+    <p class="home-story-steps">{steps}</p>
+  </figcaption>
+</figure>

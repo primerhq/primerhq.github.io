@@ -1,0 +1,47 @@
+---
+// What people run on it (docs revamp Task S7, spec 4.1 section 6): a card per guide present
+// on the base, each opening its docs guide. The S5 guides (workspaces, channels, MCP,
+// models) land later and are listed in the report, not linked.
+const cards = [
+  {
+    href: "/docs/guides/scheduled-work/",
+    title: "Run work on a schedule",
+    text: "Ask the primer agent for long-running work and it builds an agent, a watch session and a scheduled trigger that starts a fresh session on every fire."
+  },
+  {
+    href: "/docs/guides/agents-that-check-each-other/",
+    title: "Agents that check each other",
+    text: "A graph with a researcher node and a critic node, a router that loops back with the critic's feedback until it approves, and a scheduled trigger each night."
+  },
+  {
+    href: "/docs/guides/events-and-webhooks/",
+    title: "React to events and webhooks",
+    text: "An outside system starts work with a POST to the trigger's public URL. A session parks on the events it names, on another session's reply or on its own end."
+  },
+  {
+    href: "/docs/guides/people-in-the-loop/",
+    title: "Keep a person in the loop",
+    text: "Ask a question, gate a tool call behind an approval, draw a UI on the canvas and wait on a click, or end any park from the Stop waiting bar in the console."
+  },
+  {
+    href: "/docs/guides/knowledge/",
+    title: "Give your agents knowledge",
+    text: "Collections are named trees of documents an agent reads and searches. The platform wiki ships with every install, and git-backed collections keep one in step."
+  }
+];
+---
+
+<section id="use-cases" class="home-section">
+  <h2>What people run on it</h2>
+  <p class="home-section-lede">Each card opens the guide that walks the pattern end to end, with the console steps and the equivalent tool calls.</p>
+  <div class="home-use-cases">
+    {
+      cards.map((c) => (
+        <a class="home-card" href={c.href}>
+          <h3>{c.title}</h3>
+          <p>{c.text}</p>
+        </a>
+      ))
+    }
+  </div>
+</section>

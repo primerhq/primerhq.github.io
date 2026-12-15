@@ -1,0 +1,21 @@
+{
+  "name": "primerhq-website",
+  "type": "module",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The Primer website and docs, built with Astro and Starlight",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "node --test \"scripts/test/**/*.test.mjs\" && node scripts/check-retired.mjs src && node scripts/check-built.mjs dist && node scripts/check-redirects.mjs scripts/old-urls.txt dist"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.2",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/ibm-plex-sans": "5.3.1",
+    "astro": "7.4.14",
+    "starlight-links-validator": "0.27.1",
+    "starlight-llms-txt": "0.12.0"
+  }
+}
