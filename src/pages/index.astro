@@ -11,6 +11,7 @@ import Pillars from "../components/home/Pillars.astro";
 import OsMap from "../components/home/OsMap.astro";
 import UseCases from "../components/home/UseCases.astro";
 import Questions from "../components/home/Questions.astro";
+import ClosingBand from "../components/home/ClosingBand.astro";
 import media from "../data/media.json";
 
 const SITE = "https://primerhq.github.io";
@@ -90,83 +91,115 @@ const jsonLd = {
     <meta name="twitter:description" content={DESCRIPTION} />
     <meta name="twitter:image" content={`${SITE}/og/primer-card.png`} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    <script>
-      // The Starlight theme bootstrap (same key and fallback as the docs pages): a stored
-      // choice, then the system preference, dark as the default, so the homepage matches.
+    <script is:inline>
       (() => {
+        document.documentElement.classList.add("js");
         const stored = typeof localStorage !== "undefined" && localStorage.getItem("starlight-theme");
-        const theme = stored || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
-        document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+        document.documentElement.dataset.theme = stored === "light" ? "light" : "dark";
       })();
     </script>
   </head>
-  <body class="home">
+  <body id="top" class="home">
     <nav class="home-nav" aria-label="Main">
-      <a class="home-wordmark" href="/">Primer</a>
-      <div class="home-nav-links">
-        <a href="/docs/">Docs</a>
-        <a href="#use-cases">Use cases</a>
-        <a href={REPO}>GitHub</a>
+      <div class="home-nav-inner">
+        <a class="home-wordmark" href="/">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+            <polygon points="11,1 21,11 11,21 1,11" fill="currentColor" />
+            <polygon points="1,11 21,11 11,21" fill="var(--sl-color-accent)" />
+          </svg>
+          <span>Primer</span>
+        </a>
+        <div class="home-nav-links">
+          <a class="home-nav-anchor" href="#quickstart">Quickstart</a>
+          <a class="home-nav-anchor" href="#os-map">Architecture</a>
+          <a class="home-nav-anchor" href="#use-cases">Use cases</a>
+          <a href="/docs/">Docs</a>
+          <a href={REPO}>GitHub</a>
+        </div>
+        <div class="home-nav-actions">
+          <button type="button" class="home-theme-toggle" aria-label="Toggle color theme">
+            <svg class="home-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" />
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <svg class="home-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <a class="home-btn home-btn-primary home-nav-cta" href="/docs/quickstart/">Get started</a>
+        </div>
       </div>
-      <a class="home-btn home-btn-primary home-nav-cta" href="/docs/quickstart/">Get started</a>
+      <div class="home-nav-progress" aria-hidden="true"></div>
     </nav>
 
-    <Hero />
-    <Quickstart />
-    <Pillars />
-    <OsMap />
-    <UseCases />
+    <main>
+      <Hero />
+      <Quickstart />
+      <Pillars />
+      <OsMap />
+      <UseCases />
 
-    <section id="yours" class="home-section">
-      <h2>Yours, end to end</h2>
-      <ul class="home-yours">
-        <li>
-          <strong>Self-hosted.</strong> One process on your own machines, the API and the worker pool inside it, on the embedded SQLite store or on Postgres when you configure it.
-        </li>
-        <li>
-          <strong>Apache 2.0.</strong> The platform is open source under the Apache 2.0 license.
-        </li>
-        <li>
-          <strong>Any model.</strong> Run one agent on a large model and another on a small one, and move work between them without rewriting the agent.
-        </li>
-        <li>
-          <strong>MCP in and out.</strong> MCP toolsets connect external servers, and Primer serves its own tools as an MCP server.
-        </li>
-        <li>
-          <strong>Postgres for production.</strong> The embedded store for a single server, Postgres when the deployment needs it.
-        </li>
-      </ul>
-    </section>
+      <section id="yours" class="home-section">
+        <div class="home-yours-grid">
+          <div class="home-yours-head" data-reveal>
+            <p class="home-eyebrow">05 / OWNERSHIP</p>
+            <h2>Yours, end to end</h2>
+            <p class="home-yours-spec">ONE PROCESS · APACHE 2.0 · ANY MODEL · MCP NATIVE · SQLITE TO POSTGRES</p>
+          </div>
+          <ul class="home-yours">
+            <li data-reveal style="--i: 0">
+              <span class="home-yours-idx" aria-hidden="true">01</span>
+              <div class="home-yours-body">
+                <strong>Self-hosted.</strong> One process on your own machines, the API and the worker pool inside it, on the embedded SQLite store or on Postgres when you configure it.
+              </div>
+            </li>
+            <li data-reveal style="--i: 1">
+              <span class="home-yours-idx" aria-hidden="true">02</span>
+              <div class="home-yours-body">
+                <strong>Apache 2.0.</strong> The platform is open source under the Apache 2.0 license.
+              </div>
+            </li>
+            <li data-reveal style="--i: 2">
+              <span class="home-yours-idx" aria-hidden="true">03</span>
+              <div class="home-yours-body">
+                <strong>Any model.</strong> Run one agent on a large model and another on a small one, and move work between them without rewriting the agent.
+              </div>
+            </li>
+            <li data-reveal style="--i: 3">
+              <span class="home-yours-idx" aria-hidden="true">04</span>
+              <div class="home-yours-body">
+                <strong>MCP in and out.</strong> MCP toolsets connect external servers, and Primer serves its own tools as an MCP server.
+              </div>
+            </li>
+            <li data-reveal style="--i: 4">
+              <span class="home-yours-idx" aria-hidden="true">05</span>
+              <div class="home-yours-body">
+                <strong>Postgres for production.</strong> The embedded store for a single server, Postgres when the deployment needs it.
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
 
-    <Questions />
-
-    <section class="home-close">
-      <h2>Give an agent something that takes a week.</h2>
-      <a class="home-btn home-btn-primary" href="/docs/quickstart/">Get started</a>
-    </section>
+      <Questions />
+      <ClosingBand />
+    </main>
 
     <footer class="home-footer">
-      <p>
-        Primer is open source under the Apache 2.0 license. <a href={REPO}>Source code</a> and <a href="/docs/">documentation</a>.
-      </p>
+      <div class="home-footer-inner">
+        <p>Primer is open source under the Apache 2.0 license. <a href={REPO}>Source code</a> and <a href="/docs/">documentation</a>.</p>
+        <div class="home-footer-links">
+          <a href="/docs/quickstart/">Quickstart</a>
+          <a href="/docs/install/">Install</a>
+          <a href={REPO}>GitHub</a>
+          <a href="#top">Back to top</a>
+        </div>
+      </div>
     </footer>
 
-    <script>
-      // Copy buttons copy the bare command (no "$ " prompt, Review Focus 5), and under
-      // prefers-reduced-motion the hero videos pause on their posters with their controls
-      // shown (spec 5, Review Focus 2).
-      const setCopied = (btn) => {
-        btn.textContent = "Copied";
-        setTimeout(() => (btn.textContent = "Copy"), 1600);
-      };
-      for (const btn of document.querySelectorAll("button[data-copy]")) {
-        btn.addEventListener("click", () => {
-          navigator.clipboard
-            .writeText(btn.getAttribute("data-copy"))
-            .then(() => setCopied(btn))
-            .catch(() => (btn.textContent = "Copy failed"));
-        });
-      }
+    <script is:inline>
+      // Under prefers-reduced-motion the hero videos pause on their posters with their
+      // controls shown. This must stay inline so the string is in dist/index.html.
       const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
       const applyMotion = () => {
         for (const v of document.querySelectorAll(".home-video")) {
@@ -181,6 +214,9 @@ const jsonLd = {
       };
       reduceMotion.addEventListener("change", applyMotion);
       applyMotion();
+    </script>
+    <script>
+      import "../scripts/home-motion";
     </script>
   </body>
 </html>

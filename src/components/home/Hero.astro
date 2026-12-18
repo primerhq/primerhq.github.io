@@ -1,7 +1,4 @@
 ---
-// The hero (docs revamp Task S7, spec 4.1 section 2): the category line as the one H1, the
-// definition and the pitch verbatim from spec 3, the two calls, and the two stories side by
-// side (A first). The captions and steps come from src/data/media.json.
 import StoryVideo from "./StoryVideo.astro";
 import media from "../../data/media.json";
 
@@ -9,15 +6,34 @@ const a = media["story-a"];
 const b = media["story-b"];
 ---
 
-<section class="home-hero">
-  <h1>The self-hosted operating system for AI agents</h1>
-  <p class="home-pitch">For long-horizon, always-on work. Agents run as sessions in real workspaces, wait on people and events, and pick up where they left off, for hours, days or indefinitely. On the models you choose, on your own machines.</p>
-  <div class="home-cta">
-    <a class="home-btn home-btn-primary" href="#quickstart">Get running in 5 minutes</a>
-    <a class="home-btn home-btn-ghost" href="https://github.com/primerhq/primer">Star on GitHub</a>
-  </div>
-  <div class="home-stories">
-    <StoryVideo name="story-a" caption={a.caption} steps={a.steps} />
-    <StoryVideo name="story-b" caption={b.caption} steps={b.steps} />
+<section class="home-hero-band">
+  <div class="home-hero-bg" aria-hidden="true"></div>
+  <div class="home-hero">
+    <p class="home-hero-badge">
+      <span class="home-pulse-dot" aria-hidden="true"></span>
+      SELF-HOSTED · APACHE 2.0 · LONG-HORIZON RUNTIME
+    </p>
+    <h1>The self-hosted operating system for AI agents</h1>
+    <p class="home-pitch">
+      For long-horizon, always-on work. Agents run as sessions in real workspaces, wait on people and events, and pick up where they left off, for hours, days or indefinitely. On the models you choose, on your own machines.
+    </p>
+    <div class="home-cta">
+      <a class="home-btn home-btn-primary" href="#quickstart">
+        Get running in 5 minutes
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <a class="home-btn home-btn-ghost" href="https://github.com/primerhq/primer">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M9 1.5C4.86 1.5 1.5 4.86 1.5 9c0 3.31 2.15 6.11 5.13 7.1.37.07.51-.16.51-.36 0-.18-.01-.65-.01-1.28-2.09.45-2.53-.99-2.53-.99-.34-.87-.83-1.1-.83-1.1-.68-.46.05-.45.05-.45.75.05 1.14.77 1.14.77.67 1.14 1.75.81 2.17.62.07-.48.26-.81.47-1-.29-.03-1.42-.71-1.42-3.16 0-.7.25-1.27.66-1.72-.07-.17-.29-.82.06-1.71 0 0 .54-.17 1.77.66a6.16 6.16 0 0 1 1.61-.22c.55 0 1.1.07 1.61.22 1.23-.83 1.77-.66 1.77-.66.35.89.13 1.54.06 1.71.41.45.66 1.02.66 1.72 0 2.46-1.13 3.13-1.42 3.16.11.1.21.29.21.59 0 .42-.01.77-.01.87 0 .2.13.43.51.36A7.51 7.51 0 0 0 16.5 9c0-4.14-3.36-7.5-7.5-7.5z"/>
+        </svg>
+        Star on GitHub
+      </a>
+    </div>
+    <div class="home-stories">
+      <StoryVideo name="story-a" index="01" tag="SCHEDULED DIGEST" caption={a.caption} steps={a.steps} />
+      <StoryVideo name="story-b" index="02" tag="CRITIC LOOP" caption={b.caption} steps={b.steps} />
+    </div>
   </div>
 </section>
