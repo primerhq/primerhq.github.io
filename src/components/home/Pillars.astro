@@ -7,43 +7,84 @@ import pillarModels from "../../assets/home/pillar-models.webp";
 import pillarKnowledge from "../../assets/home/pillar-knowledge.webp";
 import pillarPeople from "../../assets/home/pillar-people.webp";
 
-// The grid is two columns at 760px and above (about 466px per image) and one column below
-// (about 300px at a 390px viewport), so the srcSet carries a candidate for both breakpoints;
-// 640 and 960 keep the retina viewports (the Lighthouse mobile run emulates DPR 2) crisp
-// instead of upscaling the 480px candidate.
-const PILLAR_SIZES = "(max-width: 760px) 300px, 466px";
-const PILLAR_WIDTHS = [390, 480, 640, 960];
+const PILLAR_WIDTHS = [480, 720, 960, 1280];
+const PILLAR_SIZES = "(max-width: 899px) 92vw, 640px";
+
 const [sessionsImg, modelsImg, knowledgeImg, peopleImg] = await Promise.all([
   getImage({ src: pillarSessions, widths: PILLAR_WIDTHS, sizes: PILLAR_SIZES }),
   getImage({ src: pillarModels, widths: PILLAR_WIDTHS, sizes: PILLAR_SIZES }),
   getImage({ src: pillarKnowledge, widths: PILLAR_WIDTHS, sizes: PILLAR_SIZES }),
   getImage({ src: pillarPeople, widths: PILLAR_WIDTHS, sizes: PILLAR_SIZES }),
 ]);
+
+const pillars = [
+  {
+    img: sessionsImg,
+    tag: "01 / SESSIONS",
+    title: "Work that outlives a chat",
+    text: "Sessions park and resume; scheduled, delayed, webhook and channel triggers start them; event waits hand work back exactly when it unblocks.",
+    alt: "Primer Studio session showing a daily GitHub digest build summary, completed tool calls, persistent tabs, and workspace files"
+  },
+  {
+    img: modelsImg,
+    tag: "02 / MODELS",
+    title: "Any model, kept in its lane",
+    text: "Providers for Anthropic, OpenAI-compatible, Gemini, Ollama, OpenRouter and subscription logins; lean context and compaction so small models do real work.",
+    alt: "Primer Platform Providers view showing LLM backends alongside the Register provider configuration sheet"
+  },
+  {
+    img: knowledgeImg,
+    tag: "03 / KNOWLEDGE",
+    title: "Knowledge agents can use",
+    text: "Collections, the wiki, runbooks, git-backed collections and semantic search.",
+    alt: "Primer Collections split file explorer displaying the system wiki folder tree and rendered documentation"
+  },
+  {
+    img: peopleImg,
+    tag: "04 / PEOPLE IN THE LOOP",
+    title: "People in the loop",
+    text: "The console, the canvas, questions, approvals and Stop waiting.",
+    alt: "Primer Studio session with an active agent question card, choice buttons, wait countdown, and Stop waiting bar"
+  }
+];
 ---
 
-<section id="pillars" class="home-section">
-  <h2>Why it's an operating system</h2>
-  <p class="home-section-lede">An operating system runs your processes, schedules their work, keeps their files and moves messages between them, and lets programs talk to hardware through drivers. Primer does the same for AI agents.</p>
-  <div class="home-pillars">
-    <div class="home-pillar">
-      <img {...sessionsImg.attributes} src={sessionsImg.src} srcset={sessionsImg.srcSet.attribute} alt="The session document with the agent's build summary" />
-      <h3>Work that outlives a chat</h3>
-      <p>Sessions park and resume; scheduled, delayed, webhook and channel triggers start them; event waits hand work back exactly when it unblocks.</p>
+<section id="pillars" class="home-stage home-reel-stage" aria-labelledby="pillars-title">
+  <div class="home-stage-pin home-reel">
+    <div class="home-reel-intro">
+      <p class="home-eyebrow">02 / FOUR PILLARS</p>
+      <h2 id="pillars-title">Why it's an operating system</h2>
+      <p class="home-reel-lede">An operating system runs your processes, schedules their work, keeps their files and moves messages between them, and lets programs talk to hardware through drivers. Primer does the same for AI agents.</p>
+      <p class="home-reel-readout" aria-hidden="true">
+        <span class="home-reel-now">01</span> / 04
+        <span class="home-reel-bar"><span></span></span>
+      </p>
+      <div class="home-reel-jumps">
+        <button type="button" class="home-reel-jump is-active" data-pillar-jump="0">01 Sessions</button>
+        <button type="button" class="home-reel-jump" data-pillar-jump="1">02 Models</button>
+        <button type="button" class="home-reel-jump" data-pillar-jump="2">03 Knowledge</button>
+        <button type="button" class="home-reel-jump" data-pillar-jump="3">04 People</button>
+      </div>
     </div>
-    <div class="home-pillar">
-      <img {...modelsImg.attributes} src={modelsImg.src} srcset={modelsImg.srcSet.attribute} alt="The Agent runtimes providers view with the Claude Code login" />
-      <h3>Any model, kept in its lane</h3>
-      <p>Providers for Anthropic, OpenAI-compatible, Gemini, Ollama, OpenRouter and subscription logins; lean context and compaction so small models do real work.</p>
-    </div>
-    <div class="home-pillar">
-      <img {...knowledgeImg.attributes} src={knowledgeImg.src} srcset={knowledgeImg.srcSet.attribute} alt="The collections overlay with the platform wiki" />
-      <h3>Knowledge agents can use</h3>
-      <p>Collections, the wiki, runbooks, git-backed collections and semantic search.</p>
-    </div>
-    <div class="home-pillar">
-      <img {...peopleImg.attributes} src={peopleImg.src} srcset={peopleImg.srcSet.attribute} alt="The question card the agent is asking, with Monday and Friday choices" />
-      <h3>People in the loop</h3>
-      <p>The console, the canvas, questions, approvals and Stop waiting.</p>
+    <div class="home-reel-viewport">
+      <ol class="home-reel-track">
+        {
+          pillars.map((p, i) => (
+            <li class={`home-reel-card${i === 0 ? " is-active" : ""}`}>
+              <figure class="home-reel-figure">
+                <div class="home-reel-frame">
+                  <img {...p.img.attributes} src={p.img.src} srcset={p.img.srcSet.attribute} alt={p.alt} loading="lazy" decoding="async" />
+                </div>
+                <figcaption class="home-reel-meta">
+                  <span class="home-reel-tag">{p.tag}</span>
+                  <h3>{p.title}</h3>
+                  <p>{p.text}</p>
+                </figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ol>
     </div>
   </div>
 </section>

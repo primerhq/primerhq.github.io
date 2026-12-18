@@ -1,28 +1,111 @@
 ---
-// The OS, mapped (docs revamp Task S7, spec 4.1 section 5): the operating-system table from
-// spec 3, row for row, as the What is Primer page carries it.
+// The OS, mapped: a trajectory chart across seven operating-system layers, row for row.
 ---
 
-<section id="os-map" class="home-section">
-  <h2>The OS, mapped</h2>
-  <p class="home-section-lede">The same parts, from the operating system to Primer.</p>
-  <div class="home-table-wrap">
-    <table class="home-os-table">
-      <thead>
-        <tr>
-          <th scope="col">Operating system</th>
-          <th scope="col">Primer</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>Processes</td><td>sessions</td></tr>
-        <tr><td>Scheduler</td><td>triggers (scheduled, delayed, webhook, channel)</td></tr>
-        <tr><td>File system</td><td>workspaces and collections</td></tr>
-        <tr><td>Inter-process communication</td><td>events, session messages, waits</td></tr>
-        <tr><td>Drivers</td><td>model providers and toolsets (including MCP)</td></tr>
-        <tr><td>Programs</td><td>agents and graphs</td></tr>
-        <tr><td>Shell</td><td>the console and the primer agent</td></tr>
-      </tbody>
-    </table>
+<section id="os-map" class="home-stage home-os-stage" aria-labelledby="os-map-title">
+  <div class="home-stage-pin home-os-pin">
+    <div class="home-os-inner">
+      <div class="home-os-head">
+        <div class="home-os-head-left">
+          <p class="home-eyebrow">03 / THE OS, MAPPED</p>
+          <h2 id="os-map-title">The OS, mapped</h2>
+          <p class="home-os-lede">The same parts, from the operating system to Primer.</p>
+        </div>
+        <div class="home-os-telemetry" aria-hidden="true">
+          <span class="home-os-telemetry-label">SESSION CLOCK</span>
+          <span class="home-os-clock">T+ 00:00:00</span>
+          <span class="home-os-telemetry-label">ACTIVE LAYER</span>
+          <span class="home-os-layer">01 / 07</span>
+        </div>
+      </div>
+      <div class="home-os-layout">
+        <div class="home-os-visual">
+          <svg class="home-os-svg" viewBox="0 0 600 320" role="img" aria-label="48-hour Primer session trajectory across seven operating system layers">
+            <!-- Horizontal time grid lines -->
+            <g class="home-os-grid" aria-hidden="true">
+              <line x1="24" y1="268" x2="576" y2="268" stroke="var(--home-border)" stroke-width="1" />
+              <text x="24" y="288" fill="var(--sl-color-gray-2)" font-size="11" font-family="IBM Plex Mono, monospace">T+00h</text>
+              <line x1="156" y1="268" x2="156" y2="48" stroke="var(--home-border)" stroke-width="1" stroke-dasharray="4 4" />
+              <text x="156" y="288" fill="var(--sl-color-gray-2)" font-size="11" font-family="IBM Plex Mono, monospace">T+12h</text>
+              <line x1="288" y1="268" x2="288" y2="48" stroke="var(--home-border)" stroke-width="1" stroke-dasharray="4 4" />
+              <text x="288" y="288" fill="var(--sl-color-gray-2)" font-size="11" font-family="IBM Plex Mono, monospace">T+24h</text>
+              <line x1="420" y1="268" x2="420" y2="48" stroke="var(--home-border)" stroke-width="1" stroke-dasharray="4 4" />
+              <text x="420" y="288" fill="var(--sl-color-gray-2)" font-size="11" font-family="IBM Plex Mono, monospace">T+36h</text>
+              <line x1="552" y1="268" x2="552" y2="48" stroke="var(--home-border)" stroke-width="1" stroke-dasharray="4 4" />
+              <text x="552" y="288" fill="var(--sl-color-gray-2)" font-size="11" font-family="IBM Plex Mono, monospace">T+48h</text>
+            </g>
+            <!-- Ghost path connecting the 7 nodes -->
+            <path class="home-os-ghost" d="M 56 250 L 138 198 L 220 224 L 302 146 L 384 174 L 466 98 L 544 68" fill="none" stroke="var(--sl-color-gray-5)" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.3" />
+            <!-- Individual leg paths for animation -->
+            <g class="home-os-legs">
+              <path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" d="M 24 268 Q 40 262 56 250" fill="none" stroke="var(--sl-color-accent)" stroke-width="2.5" stroke-linecap="round" />
+              <path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" d="M 56 250 C 86 232 108 212 138 198" fill="none" stroke="var(--sl-color-accent)" stroke-width="2.5" stroke-linecap="round" />
+              <path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" d="M 138 198 C 168 184 190 236 220 224" fill="none" stroke="var(--sl-color-accent)" stroke-width="2.5" stroke-linecap="round" />
+              <path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" d="M 220 224 C 250 212 272 160 302 146" fill="none" stroke="var(--sl-color-accent)" stroke-width="2.5" stroke-linecap="round" />
+              <path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" d="M 302 146 C 332 132 354 186 384 174" fill="none" stroke="var(--sl-color-accent)" stroke-width="2.5" stroke-linecap="round" />
+              <path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" d="M 384 174 C 414 162 436 112 466 98" fill="none" stroke="var(--sl-color-accent)" stroke-width="2.5" stroke-linecap="round" />
+              <path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" d="M 466 98 C 494 84 516 74 544 68" fill="none" stroke="var(--sl-color-accent)" stroke-width="2.5" stroke-linecap="round" />
+            </g>
+            <!-- Node markers -->
+            <g class="home-os-node" transform="translate(56 250)">
+              <circle r="8" fill="var(--home-surface-elevated)" stroke="var(--sl-color-gray-5)" stroke-width="1.5" />
+              <text x="0" y="-14" text-anchor="middle" fill="var(--sl-color-gray-2)" font-size="10" font-family="IBM Plex Mono, monospace" letter-spacing="0.05em">PROC</text>
+            </g>
+            <g class="home-os-node" transform="translate(138 198)">
+              <circle r="8" fill="var(--home-surface-elevated)" stroke="var(--sl-color-gray-5)" stroke-width="1.5" />
+              <text x="0" y="-14" text-anchor="middle" fill="var(--sl-color-gray-2)" font-size="10" font-family="IBM Plex Mono, monospace" letter-spacing="0.05em">SCHED</text>
+            </g>
+            <g class="home-os-node" transform="translate(220 224)">
+              <circle r="8" fill="var(--home-surface-elevated)" stroke="var(--sl-color-gray-5)" stroke-width="1.5" />
+              <text x="0" y="-14" text-anchor="middle" fill="var(--sl-color-gray-2)" font-size="10" font-family="IBM Plex Mono, monospace" letter-spacing="0.05em">FS</text>
+            </g>
+            <g class="home-os-node" transform="translate(302 146)">
+              <circle r="8" fill="var(--home-surface-elevated)" stroke="var(--sl-color-gray-5)" stroke-width="1.5" />
+              <text x="0" y="-14" text-anchor="middle" fill="var(--sl-color-gray-2)" font-size="10" font-family="IBM Plex Mono, monospace" letter-spacing="0.05em">IPC</text>
+            </g>
+            <g class="home-os-node" transform="translate(384 174)">
+              <circle r="8" fill="var(--home-surface-elevated)" stroke="var(--sl-color-gray-5)" stroke-width="1.5" />
+              <text x="0" y="-14" text-anchor="middle" fill="var(--sl-color-gray-2)" font-size="10" font-family="IBM Plex Mono, monospace" letter-spacing="0.05em">DRV</text>
+            </g>
+            <g class="home-os-node" transform="translate(466 98)">
+              <circle r="8" fill="var(--home-surface-elevated)" stroke="var(--sl-color-gray-5)" stroke-width="1.5" />
+              <text x="0" y="-14" text-anchor="middle" fill="var(--sl-color-gray-2)" font-size="10" font-family="IBM Plex Mono, monospace" letter-spacing="0.05em">PROG</text>
+            </g>
+            <g class="home-os-node" transform="translate(544 68)">
+              <circle r="8" fill="var(--home-surface-elevated)" stroke="var(--sl-color-gray-5)" stroke-width="1.5" />
+              <text x="0" y="-14" text-anchor="middle" fill="var(--sl-color-gray-2)" font-size="10" font-family="IBM Plex Mono, monospace" letter-spacing="0.05em">SHELL</text>
+            </g>
+            <!-- Rider (glow ring + solid core) -->
+            <g class="home-os-rider" transform="translate(56 250)">
+              <circle r="11" fill="var(--sl-color-accent)" opacity="0.22" />
+              <circle r="4.5" fill="var(--sl-color-text)" stroke="var(--sl-color-accent)" stroke-width="2" />
+            </g>
+          </svg>
+          <div class="home-os-callout" aria-live="polite">
+            <span class="home-os-callout-tag">01 / PROCESSES -> SESSIONS</span>
+            <p class="home-os-callout-text">A prompt starts a durable session backed by storage, not an ephemeral turn.</p>
+          </div>
+        </div>
+        <div class="home-table-wrap">
+          <table class="home-os-table">
+            <thead>
+              <tr>
+                <th scope="col">Operating system</th>
+                <th scope="col">Primer</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-os-row="0"><td>Processes</td><td>sessions</td></tr>
+              <tr data-os-row="1"><td>Scheduler</td><td>triggers (scheduled, delayed, webhook, channel)</td></tr>
+              <tr data-os-row="2"><td>File system</td><td>workspaces and collections</td></tr>
+              <tr data-os-row="3"><td>Inter-process communication</td><td>events, session messages, waits</td></tr>
+              <tr data-os-row="4"><td>Drivers</td><td>model providers and toolsets (including MCP)</td></tr>
+              <tr data-os-row="5"><td>Programs</td><td>agents and graphs</td></tr>
+              <tr data-os-row="6"><td>Shell</td><td>the console and the primer agent</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
