@@ -1,0 +1,188 @@
+---
+title: "Run workspaces on your own machines"
+description: "Join one of your own machines to primer with primer-runner and it runs local, Docker and Kubernetes workspaces, dialing out, so no inbound port opens on it."
+sidebar:
+  order: 10
+---
+
+A remote machine is a computer of yours that you join to primer with `primer-runner`, and it runs workspaces from the platform like any other provider: in a folder on the machine, in Docker, or in a Kubernetes cluster the machine can reach. The machine makes every connection itself, so it can sit behind a home router or a firewall with no open inbound port. Remote machines need primer 1.0.4 or later.
+
+## When to use one
+
+A Docker provider puts every workspace on the host that runs Docker. A remote machine moves that compute to a computer of yours, and the workspaces behave like any other, with the same files, sessions and tools. It fits when your Docker host is full or too small, when you want agent workspaces on a specific machine (the one with the GPU, or the big disk), or when you want the workspaces off the server that runs primer.
+
+## Pick a kind
+
+| Kind | Where it runs | What the machine needs | Good to know |
+| --- | --- | --- | --- |
+| Local | A folder on the machine, as the user who runs `primer-runner`, inside a sandbox | Git, and a working sandbox. macOS has one. On Linux install `bubblewrap` and allow user namespaces. On Windows install Git for Windows; there is no sandbox there, so only `privileged` templates run | No limit on CPU, memory or disk. The tools installed on the machine are there to use |
+| Docker | A container on the machine | A running Docker, and access to `ghcr.io` for the first pull of the default image | The owner can cap cores and memory. Docker on Windows is not tested yet |
+| Kubernetes | A pod in a cluster, not on the machine | `kubectl`, a kubeconfig file and a namespace | Off until the machine's owner turns it on |
+
+The machine reports which kinds it can run and, for each it cannot, the reason. A template on its provider must be of a kind the machine offers. On Windows the local kind offers `privileged` templates only, because Windows has no sandbox.
+
+## The picture
+
+You register the machine in the console, and the join view makes one join token. On the machine you install the runner, join with that token, and start it. The runner opens one WebSocket connection to primer and keeps it for the control messages (create, delete, status). For each workspace in use it opens one more, which carries that workspace's commands, files and terminal. The machine opens no port to the network, so it needs no firewall rule, no port forward and no reverse proxy. Primer needs only to be reachable at an address the machine can dial, and `https://` for it, since an `http://` address is accepted only for a loopback host. The runner holds its own key and settings in one folder, `~/.primer-runner` by default, and the folder is private to the owner.
+
+## Set it up
+
+In the console, open the providers page, the Workspace tab, and choose New workspace provider. Set the backend to Remote machine and give it a Machine name (1 to 80 characters, for example `office-pc`). The name is what primer calls the machine and shows when it is offline. This step needs an admin.
+
+Saving opens the join view by itself. It shows a join token to copy and three commands to run on the machine. The first one needs [uv](https://docs.astral.sh/uv/getting-started/installation/), and the machine needs what the table above lists for the kinds you want.
+
+```
+uv tool install "primer-ai[runner]"
+primer-runner join https://your-primer.example.com
+primer-runner start
+```
+
+Run them on the machine, in that order. `join` asks for the token at a hidden prompt, or reads it from standard input. Never put the token on the command line, because every user of the machine can see command arguments. The join token works once and lasts one hour, and primer stores only its hash. The join view shows **Connected** once the machine reaches primer.
+
+Check what the machine offers with `primer-runner status` on it. It prints the machine name, the primer address, and for each kind (container, local, kubernetes) whether it is available and, when not, why. Then create a template of one of those kinds on the machine's provider and build workspaces from it as you would on any other. The [workspaces guide](/docs/guides/workspaces/) shows how.
+
+## Local workspaces
+
+A local workspace is a folder under `root` in `runner.yaml`. Its commands run as the user who runs `primer-runner`, inside the machine's sandbox. The sandbox hides that user's home folder, the runner's own key and settings, and the other workspaces. The runner tries the sandbox when it starts. When it does not work, the machine reports the local kind as not available, with the reason, and refuses ordinary local templates.
+
+The sandbox does not limit CPU, memory or disk, so a local template that sets a size is refused. Use a Docker template when you need a limit. Local workspaces of one machine also share its network, so a program that listens on a port there without asking for a password can be reached from another workspace on the machine.
+
+On macOS a program that detaches itself from the command that started it can keep running after its workspace is stopped or deleted, and after the runner has stopped. It stays in the sandbox, but it keeps the network and can make the workspace's folder again. End it in Activity Monitor or with `kill`. On Linux everything a workspace started ends with it.
+
+A template marked `privileged` runs without the sandbox, with all the rights of that user. Two people have to agree to it. An admin sets it on the template, and the machine's owner sets `local.allow_privileged` in `runner.yaml`.
+
+On Windows there is no sandbox. A local workspace there runs with every right that Windows user has, so it can read and change every file that user can, a kubeconfig and the machine's own key included. Turn local workspaces on there only when you would let everyone who may use the machine sign in as that user. Only `privileged` templates run, and only with `local.allow_privileged` on. Use a dedicated Windows user for the machine, and give it no more rights than the workspaces need. Both the runner's folder and the workspaces `root` must be inside that user's own profile, and files over 260 characters need the Windows long path setting (`LongPathsEnabled` under `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FileSystem` set to `1`, then reboot). There is no terminal on Windows yet; commands and file tools work, an attached shell does not.
+
+## Kubernetes workspaces
+
+The machine creates the workspace in a cluster and reaches its pod with `kubectl port-forward`, so primer never needs the cluster's address or its credentials. The runner uses only the kubeconfig its owner names, never the user's default one.
+
+1. In the cluster, make a namespace for the machine and an account that may work only there. Do not lend it an administrator's account, because whoever may use the machine then works with that account's rights.
+2. On the machine, set these in `runner.yaml` and start the runner again.
+
+   ```yaml
+   kubernetes:
+     enabled: true
+     kubeconfig: /home/you/.primer-runner/cluster.yaml
+     namespace: primer-workspaces
+     max_cpu_cores: 2
+     max_memory_gb: 4
+     max_disk_gb: 20
+   ```
+
+3. Run `primer-runner status`. It shows `kubernetes` as available, or says what is missing.
+
+## What must be true on primer's side
+
+- Primer is reachable at the address the machine dials, over `https://`, except for a loopback host (`localhost`, `127.0.0.0/8`, `::1`). The runner checks this in `runner.yaml` and refuses any other address.
+- The path from the machine to primer carries WebSockets and keeps idle connections. Something is sent on every connection at least every 15 seconds, so an idle limit of 30 seconds or more on the proxy is enough.
+- When primer runs as several processes, for example separate workers or several API processes behind a load balancer, they must reach each other. A runner is connected to one API process, and the other processes go through that one, at the address it advertises. By default each process derives it from its own host and port, which suits a single machine, Docker Compose and Kubernetes pods; set `PRIMER_ADVERTISE_URL` on each API process when they run on several hosts, to the address the others can reach that process at. A process that cannot reach the owner answers 503 and names the address it tried.
+- A private certificate authority: join with `--ca-file`, and name the file as `ca_file` in `runner.yaml`.
+
+## Run it as a service
+
+`primer-runner start` runs in the foreground, so keep it up with a service. It restarts after a crash and comes back after a reboot on Linux (with the linger step below) or after a login on macOS. Run the service as the same user who ran `join`, because the key and settings are that user's `~/.primer-runner`, and a root service would not find them. The runner exits with code 0 when primer ends it for good (its key removed, another runner took its place, a protocol mismatch) and non-zero on a crash, so both service files below restart it on a failure and not on a clean stop. A plain "always restart" would restart it for ever after a clean stop.
+
+`uv tool install` puts `primer-runner` on your user PATH, usually `~/.local/bin`. If `command -v primer-runner` prints another path, change it in the file below.
+
+On Linux, a systemd user unit (`~/.config/systemd/user/primer-runner.service`):
+
+```ini
+[Unit]
+Description=primer-runner remote workspace machine
+
+[Service]
+ExecStart=%h/.local/bin/primer-runner start
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
+```
+
+The unit does not wait on a network target, because the user manager has none, and the runner keeps trying by itself until it reaches primer. A user unit starts when that user logs in and stops when they log out, so it does not survive a reboot on its own. `loginctl enable-linger` makes it start at boot instead. Then `systemctl --user daemon-reload` and `systemctl --user enable --now primer-runner`.
+
+On macOS, a LaunchAgent (`~/Library/LaunchAgents/dev.primer.runner.plist`):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>dev.primer.runner</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/you/.local/bin/primer-runner</string>
+    <string>start</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+</dict>
+</plist>
+```
+
+Then `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.primer.runner.plist`. `SuccessfulExit` is `false`, so launchd restarts the runner on a crash but not after the clean exit code 0. A LaunchAgent starts when that user logs in, not when the Mac boots, so the runner comes back on the next login after a reboot.
+
+On Windows, a Task Scheduler task that runs at sign-in. Run these four lines in PowerShell as the user who ran `join`, and make sure the path is the one `where.exe primer-runner` prints on your machine (`where` alone is another command in PowerShell):
+
+```powershell
+$action = New-ScheduledTaskAction -Execute "$env:USERPROFILE\.local\bin\primer-runner.exe" -Argument "start"
+$trigger = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
+$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName "primer-runner" -Action $action -Trigger $trigger -Settings $settings
+```
+
+The settings matter: without them Windows ends the task after 72 hours, does not start it on battery power, and stops it when the power is unplugged. On a Windows test machine these lines registered the task with those settings, and the task started `primer-runner.exe` when it was run by hand. Not tried there: the start at a real sign-in, and registering the task as a user who is not an administrator.
+
+## What the owner decides
+
+`runner.yaml` in the join folder says what primer may do on this machine. The runner checks every request against it, and primer cannot change it. Whatever it forbids, primer cannot do on that machine, however a template asks. A bad line is refused with one message that names the file and the key. The keys and their defaults:
+
+| Key | Default | What it allows |
+| --- | --- | --- |
+| `primer_url` | the address you joined | Where primer is. `https://`, or `http://` only for a loopback host |
+| `root` | `<folder>/workspaces` | The folder local workspaces are made in. `~` expands. It must not be the runner's own folder or hold it |
+| `max_workspaces` | `20` | How many workspaces run at once. The twenty-first is refused |
+| `ca_file` | none | A certificate file to trust primer's TLS certificate |
+| `container.enabled` | `true` | Whether Docker workspaces may run. Set `false` to switch them off |
+| `container.allowed_mounts` | `[]` | The only host folders a template may mount. Empty means no mount at all. A mount that is, holds or lies in the runner's folder or `root` is always refused |
+| `container.allowed_images` | `null` | `null` allows any image. A list allows exactly its images, and an empty list allows none |
+| `container.max_cpu_cores` | none; `join` writes half the machine's cores | The cap on each Docker workspace's cores. A lower ask is kept, a higher one becomes the cap |
+| `container.max_memory_gb` | none; `join` writes half the machine's memory, in GiB | The cap on each Docker workspace's memory, same rule as cores |
+| `local.enabled` | `true` | Whether local workspaces may run. They still need a working sandbox |
+| `local.allow_privileged` | `false` | Whether `privileged` local templates, which run without the sandbox, may run |
+| `kubernetes.enabled` | `false` | Whether Kubernetes workspaces may run |
+| `kubernetes.kubeconfig` | none | The kubeconfig file to use. Required unless the runner itself runs inside the cluster. On macOS and Linux, with local workspaces on, it must be in your home folder or the runner's folder, because local workspaces can read files elsewhere on the machine. Keep the key and certificate files it names there too |
+| `kubernetes.context` | the file's current one | Which context of that file to use |
+| `kubernetes.namespace` | none | The one namespace workspaces are made in. Required when Kubernetes is on |
+| `kubernetes.image_pull_secrets` | `[]` | Names of pull secrets that exist in the namespace |
+| `kubernetes.default_deny_egress` | `false` | Whether workspaces are cut off from the network by default |
+| `kubernetes.allowed_images` | `null` | The same rule as for Docker |
+| `kubernetes.max_cpu_cores`, `kubernetes.max_memory_gb`, `kubernetes.max_disk_gb` | none | The caps on each workspace's cores, memory and volume |
+| `kubernetes.allow_cluster_options` | `false` | Whether a template may set a service account, tolerations, extra volumes, pod or container security settings, or a GPU resource name of its own |
+
+The caps have no default of their own. Without the key there is no cap, and `join` writes the two Docker caps with half the machine's cores and memory.
+
+Change `root`, the cluster or the namespace only when the machine has no workspaces of that kind. The runner refuses to touch a workspace that was made elsewhere, and says which settings to put back.
+
+## When the machine is offline
+
+A turn that starts while the machine is offline pauses its session instead of failing it, and resumes itself when the machine comes back. The workspace is not lost. A turn that is running when the connection drops waits up to 20 seconds for the machine. If the machine is back in that time the turn goes on, and the agent is told that its command was cut off. If not, the session ends as failed with the reason `machine_offline`, and your next message starts it again. Primer counts a machine as offline when its connection closes, or when it has not been heard from for 45 seconds. Deleting a workspace while its machine is offline answers `503 machine-offline` and changes nothing. When the machine is gone for good, the console's offline notice on the workspace has a Forget this workspace button (`DELETE /v1/workspaces/<id>?forget=true` in the API). It removes the workspace and its sessions from primer and leaves the files on the machine. In the console, the machine's panel shows its last seen time and what it left behind. The machine reconnects on its own, retrying after 1, 2, 4 and 8 seconds and then every 15, each spread randomly, and starting again at 1 second after a connection that lasted a minute.
+
+## On a slow connection
+
+Everything for one workspace goes over one connection, one message at a time. While a large file is on its way, a terminal and other requests on the same workspace wait for it. A 40 MiB file at 2 MB a second takes close to 30 seconds. Nothing is lost, and other workspaces on the machine are not held up by it, apart from sharing the bandwidth.
+
+## Upgrading
+
+Upgrade primer first, then the runner on each machine with `uv tool upgrade primer-ai`. The two speak one connection protocol, and a mismatch is refused with the runner's own advice to upgrade; a runner that stops for it exits with code 0, so the service does not restart it into the same refusal.
+
+## Removing it
+
+To disconnect a machine and stop it from connecting, open its panel in the console and choose Disconnect this machine. That removes its key and token and drops its live connection. The machine can join again only with a new token, and the provider row stays, so its last seen and report are not lost. To remove the provider itself, delete its workspaces and templates first. Until then a delete is refused with `conflict`. For workspaces on a machine that is gone, use Forget this workspace. Their files stay on the machine, and you delete them there yourself. Run only one `primer-runner` per machine. A second one with the same key stops the first, and the stopped one says why.
