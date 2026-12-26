@@ -32,6 +32,19 @@ Back up the database. Postgres is the system of record for the rows and the vect
 
 There is no downgrade. `schema_version` only moves forward, and a boot on the old version after a new one has stamped is not something the code attempts.
 
+## Moving to 1.0.4
+
+From any 1.0 release your data needs nothing from you, because 1.0.4 brings no new data migrations. A database from before 1.0 is no longer upgraded directly. Start it once with primer 1.0.3, which upgrades it, and then start 1.0.4. If you start 1.0.4 on such a database, it stops with a message that says so and changes nothing.
+
+Check these settings before you deploy it.
+
+- When an agent asks for several tools at once, the calls that cannot get in each other's way now run at the same time, on any worker. Each worker gets extra slots for them on top of `concurrency`, half as many again and at least one, unless you set `worker.tool_call_reserved_concurrency`. If you size the Postgres pool (`db.config.pool.max_size`) for `concurrency`, grow it by that number.
+- If several processes run workers, use Docker or Kubernetes workspaces, or set `worker.tool_calls_as_claims_enabled` to `false`. The lock that keeps two calls from writing to a local workspace at the same time works inside one process only.
+- Signing in to an MCP server on a private address needs a toolset that an admin owns. For a toolset somebody else owns, add the address to `PRIMER_EGRESS_ALLOW`.
+- If you want workspaces on your own machines and primer runs behind a proxy, the proxy has to pass WebSockets. [Run workspaces on your own machines](/docs/guides/remote-machines/) lists what must be true on primer's side.
+
+The licence changes with 1.0.4 as well. Versions up to 1.0.3 stay under Apache 2.0, and from 1.0.4 on primer is under the [MIT + NO CLAUDE License](https://github.com/primerhq/primer/blob/v1.0.4/LICENSE) (MITNC-1.0). Read it if you redistribute primer or build a product on it.
+
 ## Where to go next
 
 [Production setup](/docs/production/setup/) names the values that stay constant across an upgrade, and [Deploy with Docker Compose or Kubernetes](/docs/production/deploy/) carries the grace-period notes a rollout needs.
