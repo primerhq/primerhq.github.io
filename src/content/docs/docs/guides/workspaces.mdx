@@ -15,13 +15,14 @@ Every session has seven file and shell tools bound to its own workspace, `worksp
 
 ## Which backend builds it
 
-A workspace provider is the compute backend workspaces are built on, and a template points at one by id. The pinned release ships three kinds, and the console lists the saved providers with a create form per kind.
+A workspace provider is the compute backend workspaces are built on, and a template points at one by id. The pinned release ships four kinds, and the console lists the saved providers with a create form per kind.
 
 | Provider | What the config holds |
 | --- | --- |
 | `local` | `root_path` (default `~/.primer/workspaces`). Each workspace gets its own folder under it on the server |
 | `container` | `runtime` (`docker`, `podman` or `containerd`) plus a `connection`, a socket path or a remote URL. The `docker` extra |
 | `kubernetes` | a `connection` and the `namespace` the pod and its volume run in. The `kubernetes` extra |
+| `remote` | `machine_name`, the name primer calls the machine and shows when it is offline. The workspaces run on that machine, which joins primer with `primer-runner` |
 
 Registering or deleting a provider needs an admin, because the row holds its connection. `workspaces__list_workspace_providers` and `workspaces__list_workspace_provider_choices` browse what a template can build on.
 
