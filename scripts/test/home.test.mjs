@@ -49,8 +49,8 @@ for (const name of ["story-a", "story-b"]) {
     assert.match(m.mp4, /^\/media\/story-[ab]\.mp4$/);
     assert.match(m.webm, /^\/media\/story-[ab]\.webm$/);
     assert.match(m.poster, /^\/media\/story-[ab]-poster\.webp$/);
-    assert.equal(m.width, 960);
-    assert.equal(m.height, 600);
+    assert.equal(m.width, 1040);
+    assert.equal(m.height, 650);
   });
 }
 
@@ -67,7 +67,7 @@ for (const name of ["story-a", "story-b"]) {
 // pin them exactly, so a later edit cannot drift from the cut without a test change.
 const DESCRIPTIONS = {
   "story-a":
-    "A daily GitHub digest, built by the primer agent from one ask. It stores a digest agent and a watch agent, runs the watch once as a check, and one scheduled trigger starts a fresh digest session every morning at 08:00 UTC.",
+    "A daily GitHub digest, built by the primer agent from one ask. It stores a digest agent and a watch agent, starts the watch, and one scheduled trigger starts a fresh digest session every morning at 08:00 UTC.",
   "story-b":
     "A nightly scheduled trigger starts a graph. A researcher writes the report, a critic checks it, and a router sends the two back to each other with the critic's feedback until the critic approves.",
 };
