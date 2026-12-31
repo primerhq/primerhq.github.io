@@ -5,7 +5,7 @@
 // description outside 120 to 160 characters or opening with the title; no absolute
 // https://primerhq.github.io canonical; no og:image or twitter:card; an img without alt, width or
 // height; an em or en dash in visible text; a code block whose text starts with "$ "; on "/" no
-// JSON-LD with Organization, WebSite, SoftwareApplication and two VideoObject; on a "/docs/" page
+// JSON-LD with Organization, WebSite, SoftwareApplication and three VideoObject; on a "/docs/" page
 // no TechArticle and BreadcrumbList; or when any file under dist breaks the image or video size
 // limits. Visible text is the HTML with the script and style blocks removed, so text that only a
 // script would emit (Review Focus 3) is not counted as present. A static-build redirect page
@@ -21,9 +21,9 @@ const SITE = "https://primerhq.github.io";
 // Global Constraints: the image and video size limits.
 const IMAGE_MAX = 500 * 1024;
 const IMAGE_MAX_SMALL = 200 * 1024;
-// The two video posters are the only images allowed above the small limit (the plan names them by
+// The video posters are the only images allowed above the small limit (the plan names them by
 // role; in the build they are the story posters under /media/).
-const POSTER_NAMES = new Set(["story-a-poster.webp", "story-b-poster.webp"]);
+const POSTER_NAMES = new Set(["story-a-poster.webp", "story-b-poster.webp", "story-c-poster.webp"]);
 const VIDEO_MAX = 4 * 1024 * 1024;
 const IMAGE_EXT = new Set([".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".svg"]);
 const VIDEO_EXT = new Set([".mp4", ".webm", ".mov", ".m4v"]);
@@ -114,7 +114,7 @@ export function checkPage({ path, html }) {
       if (ldCount(ld, type) < 1) out.push(`homepage JSON-LD is missing ${type}`);
     }
     const videos = ldCount(ld, "VideoObject");
-    if (videos < 2) out.push(`homepage JSON-LD needs two VideoObject entries, found ${videos}`);
+    if (videos < 3) out.push(`homepage JSON-LD needs three VideoObject entries, found ${videos}`);
   } else if (path.startsWith("/docs/")) {
     for (const type of ["TechArticle", "BreadcrumbList"]) {
       if (ldCount(ld, type) < 1) out.push(`docs page JSON-LD is missing ${type}`);

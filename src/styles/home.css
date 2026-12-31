@@ -378,6 +378,21 @@ button, input {
   flex-direction: column;
 }
 
+/* The third story takes a row of its own, its words beside it. */
+.home-story:nth-child(3) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 62% 1fr;
+}
+
+.home-story:nth-child(3) .home-story-bar {
+  grid-column: 1 / -1;
+}
+
+.home-story:nth-child(3) .home-story-cap {
+  align-self: center;
+}
+
 .home-story-bar {
   display: flex;
   justify-content: space-between;
@@ -1403,7 +1418,8 @@ html:not(.js) .home-os-legs path {
 }
 
 @media (max-width: 760px) {
-  .home-stories {
+  .home-stories,
+  .home-story:nth-child(3) {
     grid-template-columns: 1fr;
   }
 
