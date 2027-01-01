@@ -20,7 +20,7 @@ function page(fields = {}) {
   const description = fields.description ??
     "Primer is the self-hosted operating system for AI agents. For long-horizon, always-on work, agents run as sessions and pick up where they left off.";
   const ld = fields.ld ?? (path === "/"
-    ? ["Organization", "WebSite", "SoftwareApplication", "VideoObject", "VideoObject"]
+    ? ["Organization", "WebSite", "SoftwareApplication", "VideoObject", "VideoObject", "VideoObject"]
     : ["TechArticle", "BreadcrumbList"]);
   const head = [
     `<title>${esc(title)}</title>`,
@@ -133,6 +133,6 @@ test("a docs page without TechArticle fails", () => {
   assert.match(checkPage(page({ path: "/docs/", ld: ["BreadcrumbList"] })).join("\n"), /TechArticle/);
 });
 test("the homepage without Organization fails", () => {
-  assert.match(checkPage(page({ path: "/", ld: ["WebSite", "SoftwareApplication", "VideoObject", "VideoObject"] }))
+  assert.match(checkPage(page({ path: "/", ld: ["WebSite", "SoftwareApplication", "VideoObject", "VideoObject", "VideoObject"] }))
     .join("\n"), /Organization/);
 });

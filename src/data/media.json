@@ -5,12 +5,12 @@
     "poster": "/media/story-a-poster.webp",
     "width": 1040,
     "height": 650,
-    "duration": "PT19S",
-    "uploadDate": "2026-12-27",
+    "duration": "PT21S",
+    "uploadDate": "2027-01-01",
     "caption": "Set it once. It keeps working.",
     "steps": "The ask, then sessions and a daily trigger, then the report arrives. The trigger was fired early for the recording.",
     "name": "Set it once. It keeps working.",
-    "description": "A daily GitHub digest, built by the primer agent from one ask. It stores a digest agent and a watch agent, starts the watch, and one scheduled trigger starts a fresh digest session every morning at 08:00 UTC."
+    "description": "A daily GitHub digest, built by the primer agent from one ask. It makes a workspace for the job, starts a session that keeps watch, and one scheduled trigger starts a fresh digest session every morning at 08:00 UTC."
   },
   "story-b": {
     "mp4": "/media/story-b.mp4",
@@ -19,10 +19,23 @@
     "width": 1040,
     "height": 650,
     "duration": "PT23S",
-    "uploadDate": "2026-12-27",
+    "uploadDate": "2027-01-01",
     "caption": "Two agents argue. You get the answer.",
-    "steps": "The ask, then a researcher and a critic on a nightly cron, then an approved report. Cut from two takes of one setup.",
+    "steps": "The ask, then a researcher and a critic on a nightly cron. The critic catches a planted false claim, then an approved report arrives. The trigger was fired early for the recording.",
     "name": "Two agents argue. You get the answer.",
     "description": "A nightly scheduled trigger starts a graph. A researcher writes the report, a critic checks it, and a router sends the two back to each other with the critic's feedback until the critic approves."
+  },
+  "story-c": {
+    "mp4": "/media/story-c.mp4",
+    "webm": "/media/story-c.webm",
+    "poster": "/media/story-c-poster.webp",
+    "width": 1040,
+    "height": 650,
+    "duration": "PT23S",
+    "uploadDate": "2027-01-01",
+    "caption": "Every session in one view.",
+    "steps": "The ask, then three child sessions in one view, then a chart and two replies to press. A real run, cut and sped up. The view, the chart and the reply buttons came after 1.0.4.",
+    "name": "Every session in one view.",
+    "description": "Three child sessions compare web frameworks at the same time. Multiplexed Chat shows them in one view, each with its own colour and id, and the main session answers with a bar chart, a pick and two replies to press."
   }
 }
