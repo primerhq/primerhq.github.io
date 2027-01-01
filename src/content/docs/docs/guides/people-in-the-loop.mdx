@@ -1,11 +1,11 @@
 ---
 title: "Keep a person in the loop"
-description: "Ask a question, gate a tool call behind an approval, draw a UI on the canvas and wait on a click, or end any park from the Stop waiting bar in the console."
+description: "Ask a question, gate a tool call behind an approval, put a form or a chart in front of someone, or end any park from the Stop waiting bar in the console."
 sidebar:
   order: 8
 ---
 
-Four mechanisms keep a person in the loop. `system__ask_user` asks a question and parks until a person answers, an approval policy gates a tool call behind a decision, the canvas lets an agent draw a UI and wait on a click, and the console's Stop waiting bar ends any park a person wants to end.
+Four mechanisms keep a person in the loop. `system__ask_user` asks a question and parks until a person answers, an approval policy gates a tool call behind a decision, live blocks and artifact pages show a person something to try, and the console's Stop waiting bar ends any park a person wants to end.
 
 ## How do I ask a question
 
@@ -42,29 +42,37 @@ Create the policy as an admin, then decide the card in the console Inbox when th
 {"tool": "system__create_tool_approval_policy", "arguments": {"entity": {"id": "tap-web", "toolset_id": "web", "tool_name": "http_request", "approval": {"type": "required"}}}}
 ```
 
-## How does an agent show a UI and wait on a click
+## How does an agent show more than text
 
-The canvas is its own tab in the console, opened beside the session's transcript. The agent draws on it with `canvas__canvas_apply`, one atomic batch of Canvas Lang statements. If any line is wrong nothing is applied, and every error names its line:
+An answer in the console can hold more than words. The agent writes parts such as `Stat`, `Progress` and `Columns`, and the console draws them as figures, bars and cards. A code fence marked `jsx live` goes further. It holds one React component that the person can try out where it stands in the answer:
 
+````
+```jsx live
+function App() {
+  const [hours, setHours] = useState(8);
+  return (
+    <Card title="Cost of a run">
+      <label>Hours <input type="number" value={hours} onChange={(e) => setHours(Number(e.target.value))} /></label>
+      <Stat label="Total" value={"$" + (hours * 1.2).toFixed(2)} />
+    </Card>
+  );
+}
 ```
-root = Column([pick, go])
-pick = Select("Genre", ["Jazz", "Lo-fi"], "Jazz")
-go = Button("Play")
-```
+````
 
-The element types are `Column`, `Row` and `Card` (containers) and `Divider`, `Text`, `Button`, `Select`, `Image`, `Audio`, `Link` and `Html`. Every element also takes `hidden` and `disabled`, and a disabled container disables everything inside it. `canvas__canvas_get` reads the panel back as an editable program, the user's values marked `# user`, with the events since the last read.
+The block runs in a sealed frame. It cannot fetch or act in primer, and it sends nothing back to the agent. When the work needs an answer before it can go on, the agent asks with `system__ask_user`.
 
-`canvas__canvas_wait` parks the turn until the user acts on the elements you name:
+For a page with buttons that do something, or one to keep and share, the agent makes an artifact. That is a web page made from files in the workspace, at an address of its own. It can call tools and run agents and graphs as the person who looks at it, and primer asks that person first:
 
 ```json
-{"tool": "canvas__canvas_wait", "arguments": {"ids": ["go"]}}
+{"tool": "artifacts__create_artifact", "arguments": {"source": "disk", "path": "out/sales", "title": "Weekly sales", "needs": [{"kind": "agent", "id": "sales-reporter"}]}}
 ```
 
-A Button click wakes the wait. A Select change wakes it only when you set `wake=true` on it. The wait returns the matching events with the current values, `{timeout: true}` when nothing ends it (the timed-out park hands the agent the canvas state so it can decide what to do next), or `{ended: 'unanswerable', reason, ids}` when a later write disables or removes the element the wait takes. A wait on an empty canvas, on an element that never sends the waited event, or on a disabled element is refused. The canvas is the session's. Anyone who may read the session may read its canvas, and what the user enters never leaves it.
+The call answers with a `preview_url` for the draft. Publishing makes the draft the version others see, and only its owner can make a page public, on a card in the session or in the console.
 
 ## How do I end a wait from the console
 
-Every park that is not a human gate draws the Stop waiting bar above the composer. The approval card and the ask_user question have their own decision controls, so the bar covers the rest, an event wait, a sleep, a canvas wait, a trigger or channel subscription.
+Every park that is not a human gate draws the Stop waiting bar above the composer. The approval card and the ask_user question have their own decision controls, so the bar covers the rest, an event wait, a sleep, a trigger or channel subscription.
 
 The bar shows what the park waits on and a countdown to `parked_until`, with a Stop button. The button POSTs the tool-agnostic cancel with the kind of yield the bar was drawn for:
 
